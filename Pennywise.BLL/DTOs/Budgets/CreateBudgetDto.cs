@@ -4,7 +4,7 @@ using System.Text;
 
 namespace Pennywise.BLL.DTOs.Budgets
 {
-    internal class CreateBudgetDto
+    public class CreateBudgetDto
     {
         public int? CategoryId { get; set; }
 

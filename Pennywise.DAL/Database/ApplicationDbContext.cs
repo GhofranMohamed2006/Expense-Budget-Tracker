@@ -6,7 +6,7 @@ using System.Text;
 
 namespace Pennywise.DAL.Database
 {
-    internal class ApplicationDbContext : DbContext
+    public class ApplicationDbContext : DbContext
     {
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {

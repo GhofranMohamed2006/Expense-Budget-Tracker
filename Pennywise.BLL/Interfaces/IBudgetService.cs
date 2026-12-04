@@ -3,9 +3,9 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Pennywise.BLL.Interface
+namespace Pennywise.BLL.Interfaces
 {
-    internal interface IBudgetService
+    public interface IBudgetService
     {
         Task<IEnumerable<BudgetResponseDto>> GetAllAsync(int month, int year);
 

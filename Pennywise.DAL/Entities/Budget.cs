@@ -1,16 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Pennywise.DAL.Entities
+﻿namespace Pennywise.DAL.Entities
 {
-    internal class Budget
+    public class Budget
     {
         public int Id { get; set; }
 
-        public string UserId { get; set; }
+        public string UserId { get; set; } = string.Empty;
+        public ApplicationUser User { get; set; } = null!;
 
         public int? CategoryId { get; set; }
+        public Category? Category { get; set; }
 
         public decimal Amount { get; set; }
 
@@ -18,10 +16,6 @@ namespace Pennywise.DAL.Entities
 
         public int Year { get; set; }
 
-        public DateTime CreatedAt { get; set; }
-        // Navigation Properties
-        //public ApplicationUser User { get; set; }
-
-        //public Category? Category { get; set; }
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     }
 }
