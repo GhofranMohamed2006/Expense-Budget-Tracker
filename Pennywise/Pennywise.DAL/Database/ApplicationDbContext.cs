@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Pennywise.DAL.Entities;
 
-namespace Pennywise.DAL.Data;
+namespace Pennywise.DAL.Database;
 
 public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 {

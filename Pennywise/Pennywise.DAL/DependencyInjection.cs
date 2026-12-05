@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Pennywise.DAL.Data;
+using Pennywise.DAL.Database;
 using Pennywise.DAL.Entities;
 
 namespace Pennywise.DAL;
