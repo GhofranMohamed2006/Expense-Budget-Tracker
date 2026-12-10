@@ -1,9 +1,13 @@
-bin/
-obj/
+
+# Build output directories
+**/bin/
+**/obj/
 .vs/
+
+# Local database files
 *.db
 *.db-shm
 *.db-wal
 
-# local machine settings (each developer has their own SQL Server name)
+# Local developer settings
 appsettings.Development.json
