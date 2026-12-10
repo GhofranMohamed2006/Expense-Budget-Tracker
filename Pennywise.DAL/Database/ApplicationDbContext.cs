@@ -1,17 +1,32 @@
-﻿using Microsoft.EntityFrameworkCore;
-using Pennywise.DAL.Entities;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
-namespace Pennywise.DAL.Database
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+using Pennywise.DAL.Entities;
+
+namespace Pennywise.DAL
 {
-    public class ApplicationDbContext : DbContext
+    public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     {
-        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        public ApplicationDbContext(
+            DbContextOptions<ApplicationDbContext> options)
+            : base(options)
         {
-            optionsBuilder.UseSqlServer("Server=GhofGhof;Database=Pennywise;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=true");
         }
-        public DbSet<Budget> Budgets { get; set; }
+
+        public DbSet<Account> Accounts => Set<Account>();
+
+        public DbSet<Category> Categories => Set<Category>();
+
+        public DbSet<Transaction> Transactions => Set<Transaction>();
+
+        public DbSet<Budget> Budgets => Set<Budget>();
+
+        protected override void OnModelCreating(ModelBuilder builder)
+        {
+            base.OnModelCreating(builder);
+
+            builder.ApplyConfigurationsFromAssembly(
+                typeof(ApplicationDbContext).Assembly);
+        }
     }
 }

@@ -1,87 +1,131 @@
+
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Pennywise.BLL;
 using Pennywise.BLL.Interfaces;
+using Pennywise.BLL.Interfaces.Transactions;
+using Pennywise.BLL.Services.Transactions;
 using Pennywise.BLL.Settings;
+using Pennywise.DAL;
 using Pennywise.PL.Services;
 using System.Text;
+using System.Text.Json.Serialization;
 
-namespace Pennywise.PL;
-
-public class Program
+namespace Pennywise.Presentation
 {
-    public static void Main(string[] args)
+    public class Program
     {
-        var builder = WebApplication.CreateBuilder(args);
+        public static void Main(string[] args)
+        {
+            var builder = WebApplication.CreateBuilder(args);
 
-        builder.Services.AddControllersWithViews();
-        builder.Services.AddBusinessLayer(builder.Configuration);
-        builder.Services.AddHttpContextAccessor();
-        builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
-
-        // JWT Authentication
-        var jwt = builder.Configuration
-            .GetSection(JwtSettings.SectionName)
-            .Get<JwtSettings>()
-            ?? throw new InvalidOperationException("Missing Jwt configuration section.");
-
-        if (jwt.Key.Length < 32)
-            throw new InvalidOperationException("Jwt:Key must be at least 32 characters.");
-
-        builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-            .AddJwtBearer(options =>
-            {
-                options.TokenValidationParameters = new TokenValidationParameters
+            // Controllers and JSON configuration
+            builder.Services.AddControllers()
+                .AddJsonOptions(options =>
                 {
-                    ValidateIssuer = true,
-                    ValidIssuer = jwt.Issuer,
-                    ValidateAudience = true,
-                    ValidAudience = jwt.Audience,
-                    ValidateIssuerSigningKey = true,
-                    IssuerSigningKey = new SymmetricSecurityKey(
-                        Encoding.UTF8.GetBytes(jwt.Key)),
-                    ValidateLifetime = true,
-                    ClockSkew = TimeSpan.FromMinutes(1)
-                };
+                    options.JsonSerializerOptions.Converters.Add(
+                        new JsonStringEnumConverter());
+                });
+
+            builder.Services.AddOpenApi();
+
+            // Database Configuration
+            var connectionString =
+                builder.Configuration.GetConnectionString("DefaultConnection")
+                ?? "Server=(localdb)\\MSSQLLocalDB;Database=PennywiseDb;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True";
+
+            builder.Services.AddDbContext<ApplicationDbContext>(options =>
+                options.UseSqlServer(connectionString));
+
+            // Business Layer Dependency Injection
+            builder.Services.AddBusinessLayer(builder.Configuration);
+
+            // Transaction Service
+            builder.Services.AddScoped<ITransactionService, TransactionService>();
+
+            // Current User Service
+            builder.Services.AddHttpContextAccessor();
+            builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+
+            // JWT Authentication Configuration
+            var jwt = builder.Configuration
+                .GetSection(JwtSettings.SectionName)
+                .Get<JwtSettings>()
+                ?? throw new InvalidOperationException(
+                    "Missing Jwt configuration section.");
+
+            if (string.IsNullOrWhiteSpace(jwt.Key) || jwt.Key.Length < 32)
+            {
+                throw new InvalidOperationException(
+                    "Jwt:Key must be at least 32 characters.");
+            }
+
+            builder.Services
+                .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+                .AddJwtBearer(options =>
+                {
+                    options.TokenValidationParameters =
+                        new TokenValidationParameters
+                        {
+                            ValidateIssuer = true,
+                            ValidIssuer = jwt.Issuer,
+
+                            ValidateAudience = true,
+                            ValidAudience = jwt.Audience,
+
+                            ValidateIssuerSigningKey = true,
+                            IssuerSigningKey = new SymmetricSecurityKey(
+                                Encoding.UTF8.GetBytes(jwt.Key)),
+
+                            ValidateLifetime = true,
+                            ClockSkew = TimeSpan.FromMinutes(1)
+                        };
+                });
+
+            builder.Services.AddAuthorization();
+
+            // CORS Configuration
+            var origins = builder.Configuration
+                .GetSection("Cors:Origins")
+                .Get<string[]>() ?? Array.Empty<string>();
+
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("ReactApp", policy =>
+                {
+                    policy.WithOrigins(origins)
+                        .AllowAnyHeader()
+                        .AllowAnyMethod();
+                });
             });
 
-        builder.Services.AddAuthorization();
+            var app = builder.Build();
 
-        
-        // CORS
-        var origins = builder.Configuration
-            .GetSection("Cors:Origins")
-            .Get<string[]>() ?? Array.Empty<string>();
+            // Development Configuration
+            if (app.Environment.IsDevelopment())
+            {
+                app.MapOpenApi();
+            }
+            else
+            {
+                app.UseHsts();
+            }
 
-        builder.Services.AddCors(options =>
-            options.AddPolicy("ReactApp", policy =>
-                policy.WithOrigins(origins)
-                    .AllowAnyHeader()
-                    .AllowAnyMethod()));
+            // HTTP Request Pipeline
+            app.UseHttpsRedirection();
 
-        var app = builder.Build();
+            app.UseRouting();
 
-        if (!app.Environment.IsDevelopment())
-        {
-            app.UseExceptionHandler("/Home/Error");
-            app.UseHsts();
+            app.UseCors("ReactApp");
+
+            app.UseAuthentication();
+
+            app.UseAuthorization();
+
+            app.MapControllers();
+
+            app.Run();
         }
-
-        app.UseHttpsRedirection();
-        app.UseStaticFiles();
-        app.UseRouting();
-
-        app.UseCors("ReactApp");
-
-        app.UseAuthentication();
-        app.UseAuthorization();
-
-        app.MapControllers();
-
-        app.MapControllerRoute(
-            name: "default",
-            pattern: "{controller=Home}/{action=Index}/{id?}");
-
-        app.Run();
     }
 }
