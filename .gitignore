@@ -1,4 +1,13 @@
 
+# Build output directories
 **/bin/
 **/obj/
 .vs/
+
+# Local database files
+*.db
+*.db-shm
+*.db-wal
+
+# Local developer settings
+appsettings.Development.json
