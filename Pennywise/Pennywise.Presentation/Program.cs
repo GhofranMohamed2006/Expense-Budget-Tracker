@@ -5,15 +5,11 @@ using Microsoft.OpenApi.Models;
 using Pennywise.BLL;
 using Pennywise.BLL.Settings;
 using Pennywise.Presentation.Middleware;
-using Pennywise.BLL.Interfaces;
-using Pennywise.Presentation.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddBusinessLayer(builder.Configuration);
-builder.Services.AddHttpContextAccessor();
-builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
 // ---- JWT authentication ----
 var jwt = builder.Configuration.GetSection(JwtSettings.SectionName).Get<JwtSettings>()
