@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  A personal finance management platform designed to help users organize income and expenses, manage budgets, and understand their financial activity through a clear and structured experience.
+  A modern personal finance management platform designed to simplify financial tracking, budgeting, and financial decision-making through an organized and intuitive experience.
 </p>
 
 <p align="center">
@@ -19,33 +19,15 @@
 
 ---
 
-## Table of Contents
-
-- [Overview](#overview)
-- [The Vision Behind Pennywise](#the-vision-behind-pennywise)
-- [Core Features & Modules](#core-features--modules)
-- [Reports Module](#reports-module)
-- [Technology Stack](#technology-stack)
-- [Software Architecture](#software-architecture)
-- [Authentication Architecture](#authentication-architecture)
-- [Project Structure](#project-structure)
-- [Getting Started](#getting-started)
-- [Reports API Reference](#reports-api-reference)
-- [Development Workflow](#development-workflow)
-- [Project Roadmap](#project-roadmap)
-- [Team & Contributors](#team--contributors)
-- [Project Background](#project-background)
-- [License & Educational Purpose](#license--educational-purpose)
-
----
-
 ## Overview
 
 **Pennywise** is a web-based personal finance and budget management application developed to help individuals gain better control over their financial lives.
 
 Managing money effectively requires more than simply recording income and expenses. It requires visibility, organization, consistency, and the ability to understand financial behavior.
 
-Pennywise aims to bring essential financial management capabilities together in one organized platform. Users can record financial activities, monitor transactions, manage budgets, categorize expenses, and gain insights into their spending patterns.
+Pennywise addresses these challenges by bringing essential financial management capabilities together in one centralized platform.
+
+Users can organize their financial activities, monitor transactions, manage budgets, categorize expenses, and gain meaningful insights into their spending patterns.
 
 Originally introduced as a mini project, Pennywise received positive feedback from our instructor. This encouraged the team to expand the original concept and develop it into a more comprehensive Full-Stack .NET graduation project.
 
@@ -53,7 +35,9 @@ Our vision is to create a reliable, maintainable, and user-friendly financial pl
 
 ## The Vision Behind Pennywise
 
-We believe that financial awareness starts with visibility. Pennywise is built around three principles:
+We believe that financial awareness starts with visibility.
+
+Pennywise is built around three fundamental principles:
 
 - **Track:** Keep financial activities organized and maintain a clear record of income and expenses.
 - **Plan:** Set budgets, organize spending categories, and plan financial activities.
@@ -65,132 +49,85 @@ Our goal is to make personal financial management more accessible, organized, an
 
 ## Core Features & Modules
 
-Pennywise is designed as a collection of financial modules. The project is under active development, and individual capabilities may have different integration and completion statuses.
+Pennywise is designed as a collection of interconnected financial modules that work together to provide a unified experience.
 
 ### 1. Dashboard & Financial Overview
 
-The dashboard is intended to provide a central overview of a user's financial situation, including:
+The dashboard serves as the central workspace for understanding a user's financial situation.
 
+Key capabilities include:
+
+- Overview of financial activities.
 - Income and expense summaries.
-- Financial activity statistics.
+- Financial statistics.
 - Spending insights and visual representations.
 - Quick access to essential financial operations.
 
 ### 2. Transaction Management
 
-The transaction module provides operations for managing everyday financial activities:
+A dedicated module for managing everyday financial activities.
 
-- Create, view, update, and delete transactions.
-- Record income, expenses, and transfers.
-- Associate transactions with accounts and categories.
-- Retrieve transaction history.
-- Filter transactions by type, account, category, and date range.
-- Paginate transaction results.
+Features include:
+
+- Create financial transactions.
+- View transaction history.
+- Update existing transactions.
+- Delete transactions.
+- Organize transactions by type and category.
+- Track income and expenses.
 
 ### 3. Budget Management
 
-Budget management is intended to help users establish financial limits and monitor spending:
+Budget management helps users establish financial limits and monitor their spending.
+
+Planned capabilities include:
 
 - Create and manage budgets.
-- Define budget amounts.
-- Associate budgets with users and optional categories.
-- Organize budgets by month and year.
-- Monitor spending against allocated budgets as the related integration is completed.
+- Define budget limits.
+- Monitor spending against allocated budgets.
+- Organize monthly financial plans.
+- Track budget utilization.
 
 ### 4. Category Management
 
-Categories provide a structured way to organize financial activities. They help users classify transactions and understand where their money is going. The data model distinguishes between income and expense categories and supports default categories as well as user-owned categories.
+Categories provide a structured way to organize financial activities.
+
+They help users classify transactions and understand where their money is going.
 
 ### 5. Authentication & User Management
 
-The authentication work includes the following components in the current integration effort:
+Pennywise incorporates an authentication layer designed to support secure user access.
+
+The current authentication integration includes:
 
 - Login and registration request models.
-- Authentication response and user profile DTOs.
+- Authentication response DTOs.
+- User profile DTOs.
 - Authentication service abstraction.
 - JWT token generation service.
 - Authentication controller.
-- Claims-principal extensions.
+- Claims principal extensions.
 - JWT configuration settings.
-- Dependency-injection registration.
-- Exception-handling middleware.
+- Dependency injection registration.
+- Exception handling middleware.
 
-The authentication flow and its configuration must be validated in the integrated application before being considered production-ready. In particular, signing keys and connection strings must be supplied through secure configuration rather than committed credentials.
+The authentication module is being integrated with the existing application architecture.
 
 ### 6. Financial Reports & Analytics
 
-The Reports work is maintained as a separately prepared .NET 10 API module for future integration with the main Pennywise solution. It is designed to provide:
+The project also aims to provide meaningful insights into financial behavior through:
 
-- Financial summary information.
-- Monthly report data.
-- Category-based expense analysis.
-- Trends across a selected number of months.
-
-**Integration status:** The Reports module described below is intentionally isolated and does not currently configure a connection to the main Pennywise database or an authentication provider. Its API returns HTTP 503 for report requests when its data source is not configured. The health endpoint is independent of database availability.
-
----
-
-## Reports Module
-
-The Reports module was prepared as an independent .NET 10 API module for integration with the main Pennywise solution. Its current design keeps reporting calculations and HTTP infrastructure separated from the main application's database and authentication implementation.
-
-### Module Architecture
-
-The module is organized around the following responsibilities:
-
-| Component | Responsibility |
-|---|---|
-| `Pennywise.Common` | Shared models, DTOs, repository contracts, and user-related contracts used by the reporting module. |
-| `Pennywise.BLL` | Reporting calculations and business rules. |
-| `Pennywise.DAL` | Data-access boundary and an adapter that is not yet configured for the production Pennywise database. |
-| `Reports-Integration.PL` | ASP.NET Core API and HTTP infrastructure. |
-| `Reports-Integration.Tests` | Isolated xUnit tests for the Reports module. |
-
-### Important Integration Boundary
-
-The Reports production repository is intentionally unconfigured at this stage:
-
-- It does not reference the main Pennywise database or its EF Core context.
-- It does not configure an external authentication provider.
-- It does not directly reference other team members' application projects.
-- It returns HTTP 503 for report requests when the data source is not configured.
-- Its health endpoint remains independent of database availability.
-
-Report requests expect an authenticated HTTP user context containing a `NameIdentifier` or `sub` claim. The Reports module itself does not configure the authentication provider; this is an integration responsibility for the host application.
-
-### Reports Business Rules
-
-The supplied Reports module description specifies these calculation rules:
-
-- Transfers are excluded from income and expense totals.
-- Balance is calculated as income minus expenses.
-- Category percentages are calculated from total expenses.
-- User filtering is enforced by the service and repository contract.
-- Empty datasets return zero-valued calculations.
-- Monthly trends include months without transactions.
-
-These rules describe the reporting module's intended calculations. They do not imply that the module is already connected to the live Pennywise database.
-
-### Reports Integration Plan
-
-The planned integration sequence is:
-
-1. Commit the independent Reports module to its development branch.
-2. Push the branch to GitHub.
-3. Open a Pull Request against the main project.
-4. Review namespace and project-reference compatibility.
-5. Implement an adapter for the actual Pennywise database.
-6. Connect the existing authentication system and make the expected user claims available.
-7. Register the adapter and authentication dependencies in the host application.
-8. Run the integrated solution and its tests.
-
-No production database connection or authentication-provider integration is performed by the isolated Reports module itself.
+- Financial activity summaries.
+- Income and expense analysis.
+- Spending pattern visualization.
+- Financial reports.
+- Better understanding of monthly financial activities.
 
 ---
 
 ## Technology Stack
 
-The project uses Microsoft technologies and common web-development tools. The exact usage and integration status of each component may vary by module.
+Pennywise is developed using Microsoft technologies and modern web development tools.
 
 ### Frontend
 
@@ -200,48 +137,51 @@ The project uses Microsoft technologies and common web-development tools. The ex
 | CSS3 | Styling and responsive layouts |
 | JavaScript | Client-side functionality |
 | Chart.js | Financial data visualization |
-| Lucide Icons | Interface icons |
+| Lucide Icons | Consistent interface icons |
 
 ### Backend
 
 | Technology | Purpose |
 |---|---|
 | C# | Primary backend programming language |
-| .NET 10 | Target framework used by the current .NET projects |
-| ASP.NET Core | Backend application framework and HTTP APIs |
+| ASP.NET Core | Backend application framework |
 | RESTful APIs | Communication between application components |
-| Entity Framework Core | Object-relational mapping and data access |
-| JWT | Token-based authentication in the main application integration |
+| Entity Framework Core | Data access and database interaction |
+| JWT | Token-based authentication |
 
 ### Database
 
 | Technology | Purpose |
 |---|---|
 | Microsoft SQL Server | Relational database management |
-| SQL Server LocalDB | Local development database option |
-| Entity Framework Core | Entity mapping and database configuration |
+| SQL Server LocalDB | Local development database |
+| Entity Framework Core | Entity and database configuration |
 
-### Development & Testing Tools
+### Development Environment
 
 - Visual Studio
-- Git and GitHub
+- Git
+- GitHub
 - .NET SDK
-- xUnit for the isolated Reports module tests
 
 ---
 
 ## Software Architecture
 
-The main backend is organized using a layered architecture that separates application responsibilities into independent projects. This approach is intended to improve maintainability, reduce unnecessary dependencies, and make collaborative development easier.
+One of the main objectives of Pennywise is to maintain a clean and organized backend structure.
 
-### Main Application Layers
+The backend follows a **Layered Architecture** that separates application responsibilities into independent projects.
+
+This approach improves maintainability, reduces dependencies between components, and makes future development easier.
+
+### Architecture Layers
 
 | Project | Responsibility |
 |---|---|
-| `Pennywise.Presentation` | Application entry point, controllers, middleware, and HTTP presentation concerns. |
-| `Pennywise.BLL` | Business logic, application services, interfaces, validators, and DTOs. |
-| `Pennywise.DAL` | Database context, entities, configurations, and data access. |
-| `Pennywise.Common` | Shared enums, exceptions, models, and common application components. |
+| `Pennywise.Presentation` | Application entry point, controllers, middleware, and presentation concerns |
+| `Pennywise.BLL` | Business logic, application services, interfaces, and DTOs |
+| `Pennywise.DAL` | Database context, entities, configurations, and data access |
+| `Pennywise.Common` | Shared enums, exceptions, and common application components |
 
 ### Architecture Overview
 
@@ -263,7 +203,7 @@ The project structure emphasizes:
 - Separation of concerns.
 - Reusable application components.
 - Service and interface abstractions.
-- Dependency injection.
+- Centralized dependency injection.
 - Organized data models and DTOs.
 - Consistent exception handling.
 - Maintainable database configurations.
@@ -274,13 +214,13 @@ The project structure emphasizes:
 
 Authentication is designed around dedicated services rather than placing all authentication logic directly inside controllers.
 
-The authentication workflow is intended to:
+The authentication workflow includes:
 
-1. Receive login or registration requests.
-2. Validate and process requests through the authentication service.
-3. Use the token service to generate JWTs.
-4. Return authentication responses and relevant user information.
-5. Make the authenticated user's identity available to protected endpoints through claims.
+1. Receiving login or registration requests.
+2. Processing requests through the authentication layer.
+3. Using the authentication service to handle application logic.
+4. Generating JWT tokens through the token service.
+5. Returning authentication responses and relevant user information.
 
 ### Authentication Components
 
@@ -305,63 +245,71 @@ Pennywise.BLL/
     └── JwtSettings.cs
 ```
 
-The Reports module expects an authenticated user context but does not configure its own authentication provider. The integration layer must connect it to the main application's authentication setup.
+This structure allows authentication responsibilities to remain organized and independent from the presentation layer.
 
 ---
 
 ## Project Structure
 
-The following is a logical overview of the main solution and the separately prepared Reports module. Exact folder placement and project names should be checked against the current repository solution file.
+The repository is organized to make the codebase easier to navigate and maintain.
 
 ```text
 Expense-Budget-Tracker/
 │
-├── Frontend/
-│   ├── css/
-│   ├── js/
-│   ├── pages/
-│   └── index.html
+├── .gitignore
 │
 ├── Pennywise/
+│   │
 │   ├── Pennywise.sln
+│   │
 │   ├── Pennywise.Common/
 │   │   ├── Enums/
 │   │   └── Exceptions/
+│   │
 │   ├── Pennywise.BLL/
 │   │   ├── DTOs/
+│   │   │   └── Auth/
 │   │   ├── Interfaces/
 │   │   ├── Services/
-│   │   ├── Validators/
-│   │   └── Settings/
+│   │   ├── Settings/
+│   │   └── DependencyInjection.cs
+│   │
 │   ├── Pennywise.DAL/
 │   │   ├── Configurations/
 │   │   ├── Data/
-│   │   └── Entities/
-│   └── Pennywise.Presentation/
-│       ├── Controllers/
-│       ├── Extensions/
-│       ├── Middleware/
-│       └── Program.cs
+│   │   ├── Entities/
+│   │   └── DependencyInjection.cs
+│   │
+│   ├── Pennywise.Presentation/
+│   │   ├── Controllers/
+│   │   ├── Extensions/
+│   │   ├── Middleware/
+│   │   ├── Properties/
+│   │   ├── Program.cs
+│   │   └── appsettings.json
+│   │
+│   └── README.md
 │
-└── Reports Module (independent integration projects)
-    ├── Reports-Integration.PL/
-    └── Reports-Integration.Tests/
+└── README.md
 ```
 
-The Reports module is described separately because its data adapter and authentication integration are not configured in the supplied module specification.
+*The structure above highlights the main backend components included in the current project integration.*
 
 ---
 
 ## Getting Started
 
-The commands below describe the main Pennywise solution setup. Confirm the solution and project paths in the checked-out branch before running them, because the repository has contained different presentation-project names during development.
+Follow these instructions to prepare the project for local development.
 
 ### Prerequisites
 
-- Visual Studio with the .NET development workload.
-- A compatible .NET SDK for the project's target framework.
-- Microsoft SQL Server or SQL Server LocalDB for local database development.
+Before running Pennywise, make sure you have:
+
+- Visual Studio with the required .NET development workload.
+- A compatible .NET SDK.
+- Microsoft SQL Server or SQL Server LocalDB.
 - Git installed.
+- A GitHub account for repository collaboration.
 
 ### 1. Clone the Repository
 
@@ -369,7 +317,7 @@ The commands below describe the main Pennywise solution setup. Confirm the solut
 git clone https://github.com/GhofranMohamed2006/Expense-Budget-Tracker.git
 ```
 
-### 2. Navigate to the Repository
+### 2. Navigate to the Project
 
 ```bash
 cd Expense-Budget-Tracker
@@ -377,7 +325,7 @@ cd Expense-Budget-Tracker
 
 ### 3. Open the Solution
 
-Open the solution file that exists in the current branch. The supplied project documentation has referenced:
+Open the following solution in Visual Studio:
 
 ```text
 Pennywise/Pennywise.sln
@@ -385,15 +333,15 @@ Pennywise/Pennywise.sln
 
 ### 4. Restore Dependencies
 
-```powershell
-dotnet restore
+```bash
+dotnet restore Pennywise/Pennywise.sln
 ```
 
 ### 5. Configure the Database
 
-Set the `DefaultConnection` connection string for your own SQL Server environment. Do not copy another developer's machine-specific server name into shared source control.
+Configure the `DefaultConnection` connection string according to your local SQL Server environment.
 
-Example configuration shape:
+Example:
 
 ```json
 {
@@ -405,100 +353,92 @@ Example configuration shape:
 
 ### 6. Configure JWT Settings
 
-The main application's JWT configuration requires a secure signing key. Keep real secrets outside Git. For local development, use .NET User Secrets from the relevant ASP.NET Core startup project:
+JWT configuration must use a secure secret key stored outside source control.
+
+For local development, navigate to the presentation project:
+
+```powershell
+cd Pennywise/Pennywise.Presentation
+```
+
+Initialize User Secrets:
 
 ```powershell
 dotnet user-secrets init
+```
+
+Set the JWT key:
+
+```powershell
 dotnet user-secrets set "Jwt:Key" "YOUR_SECURE_RANDOM_SECRET_KEY"
+```
+
+You can also store your connection string using User Secrets:
+
+```powershell
 dotnet user-secrets set "ConnectionStrings:DefaultConnection" "YOUR_SQL_SERVER_CONNECTION_STRING"
 ```
 
-The exact project directory for these commands depends on the startup project in the current branch.
+**Security note:** Never commit production credentials, private keys, real database passwords, or JWT secrets to GitHub.
 
-### 7. Build the Main Solution
+### 7. Build the Solution
 
-Run from the directory containing the intended solution file:
-
-```powershell
-dotnet build
-```
-
-### 8. Run the Main Application
-
-Run the ASP.NET Core startup project configured in the current solution. For example, if the startup project is `Pennywise.Presentation`, use:
+From the repository root:
 
 ```powershell
-dotnet run --project path/to/Pennywise.Presentation.csproj
+dotnet build Pennywise/Pennywise.sln
 ```
 
-Replace the example path with the actual project path in the checked-out branch.
-
-### Reports Module: Run and Test
-
-The independent Reports module provides the following commands when run from its project/solution directory:
+### 8. Run the Application
 
 ```powershell
-dotnet restore
-dotnet build
-dotnet run --project Reports-Integration.PL
-dotnet test
+dotnet run --project Pennywise/Pennywise.Presentation/Pennywise.Presentation.csproj
 ```
 
-The Reports API's report endpoints return HTTP 503 while the data source remains unconfigured. The health endpoint is independent of database availability.
-
----
-
-## Reports API Reference
-
-The independent Reports module describes the following endpoints:
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| `GET` | `/api/reports/summary` | Financial report summary. |
-| `GET` | `/api/reports/monthly?year=2026` | Monthly report data for the supplied year. |
-| `GET` | `/api/reports/categories?year=2026&month=11` | Category report data for the selected year and month. |
-| `GET` | `/api/reports/trends?months=6` | Trends over the requested number of months. |
-| `GET` | `/health` | Health check independent of database availability. |
-
-Report requests require an authenticated HTTP user with a `NameIdentifier` or `sub` claim. The module does not configure the authentication provider itself.
-
-**Current limitation:** Until the production data source adapter is configured and connected to Pennywise, report requests return HTTP 503. The endpoint list documents the module's API surface; it does not imply that live financial data is already connected.
+Make sure the required database configuration and application dependencies are available before running the application.
 
 ---
 
 ## Development Workflow
 
-Pennywise is developed collaboratively using Git and GitHub. Feature branches are used to keep work separated and integration is performed through Pull Requests.
+Pennywise is developed collaboratively using Git and GitHub.
 
-### Example Branches
+The team follows a feature-based branching workflow to keep development organized.
+
+### Branching Strategy
 
 ```text
 main
+│
 ├── feature/transactions
+│
 ├── authentication
+│
 ├── feature/budget-management
+│
 ├── feature/settings-categories
+│
 └── Reports-&-Integration
 ```
 
-This is an example of the development branches used during the project; the current branch list may change as work progresses.
+Feature branches are developed independently and integrated through Pull Requests.
 
 ### Example Git Workflow
 
 ```bash
-# Fetch updated branch information
+# Update repository information
 git fetch origin
 
-# Switch to your target branch
+# Switch to your feature branch
 git switch feature/transactions
 
-# Update your local branch
-git pull --ff-only origin feature/transactions
+# Update the branch
+git pull origin feature/transactions
 
-# Merge another remote feature branch into the current branch
+# Merge another feature branch
 git merge origin/authentication
 
-# Push the updated target branch
+# Push the updated branch
 git push origin feature/transactions
 ```
 
@@ -507,30 +447,29 @@ git push origin feature/transactions
 Before merging changes into the main branch:
 
 - Ensure the code follows the existing project architecture.
-- Resolve all merge conflicts carefully.
+- Resolve all merge conflicts.
 - Review modified and newly added files.
 - Verify configuration and security settings.
-- Build and test the affected projects.
-- Confirm project references and namespaces are compatible.
+- Build and test the affected components.
 - Provide a clear Pull Request description.
 
 ---
 
 ## Project Roadmap
 
-Pennywise is continuously evolving. The following roadmap represents the project's development direction:
+Pennywise is continuously evolving. The following roadmap represents the project's development direction.
 
 | Area | Development Goal |
 |---|---|
-| Authentication | Complete and validate authentication integration. |
-| Transactions | Continue validating and enhancing transaction management. |
-| Budget Management | Integrate budget planning and monitoring with the main application. |
-| Categories | Complete category management integration. |
-| Dashboard | Connect dashboard summaries to application data. |
-| Reports | Configure the reporting data adapter and integrate authentication. |
-| Security | Strengthen application security and configuration management. |
-| Testing | Expand unit and integration test coverage. |
-| UI/UX | Continue improving usability and responsiveness. |
+| Authentication | Complete authentication integration and validation |
+| Transactions | Enhance transaction management |
+| Budget Management | Expand budget planning and monitoring |
+| Categories | Improve category organization |
+| Dashboard | Enhance financial summaries |
+| Reports | Expand analytics and reporting |
+| Security | Strengthen application security |
+| Testing | Improve testing and integration validation |
+| UI/UX | Continue improving usability and responsiveness |
 
 ---
 
@@ -544,39 +483,41 @@ Pennywise is developed by **FullStack .NET — Team 4** as part of the DEPI Full
 
 ### Development Team
 
-| Team Member | Contribution |
+| Team Member | Responsibility |
 |---|---|
 | Ahmed Said Khalifa Kopash | Development Team |
 | Ebrahim Mohamed Ebrahim Elghazaly | Development Team |
 | Mohamed Saeed Basyouni Osman | Development Team |
 | Youssef Sameh Sayed Hegazy | Development Team |
-| Ziad Osama Abdelaziz Elfeky | Reports module contribution and development team |
+| Ziad Osama Abdelaziz Elfeky | Development Team |
 
-We believe effective teamwork, clear communication, and well-organized development practices are essential to building successful software.
+We believe that effective teamwork, clear communication, and well-organized development practices are essential to building successful software.
 
 ### Project Links
 
 - **GitHub Repository:** https://github.com/GhofranMohamed2006/Expense-Budget-Tracker
-- **Main Branch:** `main`
+- **Development Branch:** `feature/transactions`
 - **Project:** Pennywise — Expense & Budget Tracker
 
 ---
 
 ## Project Background
 
-Pennywise started as a small academic mini project. Following positive feedback from our instructor, the team decided to expand the original idea and build a more comprehensive financial management application.
+Pennywise started as a small academic mini project.
 
-This development effort places emphasis on:
+Following positive feedback from our instructor, the team decided to expand the original idea and build a more complete financial management application.
+
+This transformation introduced a stronger focus on:
 
 - Software architecture.
-- Backend and frontend development.
-- Database design and integration.
-- Authentication and authorization.
+- Backend development.
+- Database design.
+- Authentication.
 - Feature integration.
 - Team collaboration.
 - Code organization and maintainability.
 
-The project represents the team's practical application of the concepts and technologies learned throughout the Full Stack .NET training program.
+The project represents our practical application of the concepts and technologies learned throughout the Full Stack .NET training program.
 
 ---
 
