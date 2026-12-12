@@ -1,6 +1,7 @@
-
-﻿namespace Pennywise.Common;
-
-public class Class1
+﻿namespace Pennywise.Common
 {
+    public class Class1
+    {
+
+    }
 }

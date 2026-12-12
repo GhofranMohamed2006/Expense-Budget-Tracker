@@ -1,6 +1,7 @@
-
-﻿namespace Pennywise.DAL;
-
-public class Class1
+﻿namespace Pennywise.DAL
 {
+    public class Class1
+    {
+
+    }
 }
