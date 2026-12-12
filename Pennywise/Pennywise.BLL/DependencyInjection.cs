@@ -19,7 +19,6 @@ public static class DependencyInjection
         services.Configure<JwtSettings>(config.GetSection(JwtSettings.SectionName));
         services.AddScoped<IJwtTokenService, JwtTokenService>();
         services.AddScoped<IAuthService, AuthService>();
-        services.AddScoped<IBudgetService, BudgetService>();
 
         // Other members register their services here:
         // services.AddScoped<IAccountService, AccountService>(); ...
