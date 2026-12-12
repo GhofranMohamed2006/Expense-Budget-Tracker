@@ -9,14 +9,17 @@ namespace Pennywise.BLL.Services
     public class BudgetService : IBudgetService
     {
         private readonly ApplicationDbContext _context;
-        public BudgetService(ApplicationDbContext context)
+        private readonly ICurrentUserService _currentUserService;
+        public BudgetService(ApplicationDbContext context, ICurrentUserService currentUserService)
         {
             _context = context;
+            _currentUserService = currentUserService;
         }
         public async Task<IEnumerable<BudgetResponseDto>> GetAllAsync(int month, int year)
         {
             var budgets = await _context.Budgets
-                .Where(b => b.Month == month && b.Year == year)
+                .Where(b => b.UserId == _currentUserService.UserId
+                    && b.Month == month && b.Year == year)
                 .Select(b => new BudgetResponseDto
                 {
                     Id = b.Id,
@@ -35,7 +38,7 @@ namespace Pennywise.BLL.Services
         public async Task<BudgetResponseDto?> GetByIdAsync(int id)
         {
             var budget = await _context.Budgets
-                .Where(b => b.Id == id)
+                .Where(b => b.Id == id && b.UserId == _currentUserService.UserId)
                 .Select(b => new BudgetResponseDto
                 {
                     Id = b.Id,
@@ -54,6 +57,7 @@ namespace Pennywise.BLL.Services
         {
             var budget = new Budget
             {
+                UserId = _currentUserService.UserId,
                 CategoryId = dto.CategoryId,
                 Amount = dto.Amount,
                 Month = dto.Month,
@@ -78,7 +82,8 @@ namespace Pennywise.BLL.Services
         public async Task<bool> UpdateAsync(int id, UpdateBudgetDto dto)
         {
             var budget = await _context.Budgets
-                .FirstOrDefaultAsync(b => b.Id == id);
+                .FirstOrDefaultAsync(b => b.Id == id 
+                    && b.UserId == _currentUserService.UserId);
             if (budget == null)
             {
                 return false;
@@ -91,7 +96,8 @@ namespace Pennywise.BLL.Services
         public async Task<bool> DeleteAsync(int id)
         {
             var budget = await _context.Budgets
-                .FirstOrDefaultAsync(b => b.Id == id);
+                .FirstOrDefaultAsync(b => b.Id == id && 
+                    b.UserId == _currentUserService.UserId);
             if (budget == null)
             {
                 return false;

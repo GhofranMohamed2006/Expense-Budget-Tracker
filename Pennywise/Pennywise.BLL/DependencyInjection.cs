@@ -1,8 +1,10 @@
-using Microsoft.Extensions.Configuration;
+﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Pennywise.BLL.Interfaces;
 using Pennywise.BLL.Services;
 using Pennywise.BLL.Settings;
+using Pennywise.BLL.Interfaces.Transactions;
+using Pennywise.BLL.Services.Transactions;
 using Pennywise.DAL;
 
 namespace Pennywise.BLL;
@@ -20,6 +22,7 @@ public static class DependencyInjection
         services.AddScoped<IJwtTokenService, JwtTokenService>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IBudgetService, BudgetService>();
+        services.AddScoped<ITransactionService, TransactionService>();
 
         // Other members register their services here:
         // services.AddScoped<IAccountService, AccountService>(); ...
@@ -27,3 +30,4 @@ public static class DependencyInjection
         return services;
     }
 }
+
