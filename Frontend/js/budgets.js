@@ -1,5 +1,87 @@
-// Sample Budget Data
+// Language
+const currentLanguage = localStorage.getItem("language") || "English";
+const isArabic = currentLanguage === "Arabic";
 
+// Dynamic Translations
+const budgetTexts = {
+  English: {
+    overBudget: "Over Budget",
+    nearLimit: "Near Limit",
+    onTrack: "On Track",
+    left: "left",
+    over: "over",
+    edit: "Edit budget",
+    delete: "Delete budget",
+    create: "Create New Budget",
+    save: "Save Budget",
+    editTitle: "Edit Budget",
+    update: "Update Budget",
+    invalid: "Please enter valid budget information.",
+    confirmDelete: "Are you sure you want to delete this budget?"
+  },
+
+  Arabic: {
+    overBudget: "تجاوز الميزانية",
+    nearLimit: "اقترب من الحد",
+    onTrack: "ضمن الحد",
+    left: "متبقي",
+    over: "زيادة",
+    edit: "تعديل الميزانية",
+    delete: "حذف الميزانية",
+    create: "إنشاء ميزانية جديدة",
+    save: "حفظ الميزانية",
+    editTitle: "تعديل الميزانية",
+    update: "تحديث الميزانية",
+    invalid: "من فضلك أدخل بيانات ميزانية صحيحة.",
+    confirmDelete: "هل أنت متأكد أنك تريد حذف هذه الميزانية؟"
+  }
+};
+const texts = budgetTexts[currentLanguage] || budgetTexts.English;
+
+// Category and Period Translations
+const categoryTranslations = {
+  Food: "طعام",
+  Shopping: "تسوق",
+  Transportation: "مواصلات",
+  Entertainment: "ترفيه",
+  Bills: "فواتير",
+  Health: "صحة",
+  Education: "تعليم",
+  Other: "أخرى"
+};
+
+const periodTranslations = {
+  Monthly: "شهري",
+  Weekly: "أسبوعي",
+  Yearly: "سنوي"
+};
+
+function displayCategory(category) {
+  return isArabic
+    ? categoryTranslations[category] || category
+    : category;
+}
+
+function displayPeriod(period) {
+  return isArabic
+    ? periodTranslations[period] || period
+    : period;
+}
+
+const budgetNameTranslations = {
+  "Monthly Food": "ميزانية الطعام الشهرية",
+  "Shopping Budget": "ميزانية التسوق",
+  "Transportation": "ميزانية المواصلات",
+  "Entertainment": "ميزانية الترفيه"
+};
+
+function displayBudgetName(name) {
+  return isArabic
+    ? budgetNameTranslations[name] || name
+    : name;
+}
+
+// Sample Budget Data
 const defaultBudgets = [
   {
     id: 1,
@@ -34,11 +116,12 @@ const defaultBudgets = [
     period: "Monthly"
   }
 ];
-let budgets = JSON.parse(localStorage.getItem("pennywiseBudgets")) || defaultBudgets;
+
+let budgets =
+  JSON.parse(localStorage.getItem("pennywiseBudgets")) || defaultBudgets;
 let editingBudgetId = null;
 
 // DOM Elements
-
 const budgetGrid = document.getElementById("budgetGrid");
 const budgetModal = document.getElementById("budgetModal");
 const budgetForm = document.getElementById("budgetForm");
@@ -49,13 +132,11 @@ const emptyCreateBtn = document.getElementById("emptyCreateBtn");
 const budgetFilter = document.getElementById("budgetFilter");
 
 // Save Data
-
 function saveBudgets() {
   localStorage.setItem("pennywiseBudgets", JSON.stringify(budgets));
 }
 
 // Format Currency
-
 function formatCurrency(amount) {
   return new Intl.NumberFormat("en-EG", {
     style: "currency",
@@ -64,15 +145,14 @@ function formatCurrency(amount) {
   }).format(amount);
 }
 
-// 5. Get Budget Status
-
+// Get Budget Status
 function getBudgetStatus(budget) {
   const percentage = (budget.spent / budget.limit) * 100;
   if (percentage >= 100) {
     return {
       percentage,
       status: "over",
-      label: "Over Budget",
+      label: texts.overBudget,
       progressClass: "progress-over",
       statusClass: "status-over"
     };
@@ -81,7 +161,7 @@ function getBudgetStatus(budget) {
     return {
       percentage,
       status: "warning",
-      label: "Near Limit",
+      label: texts.nearLimit,
       progressClass: "progress-warning",
       statusClass: "status-warning"
     };
@@ -89,14 +169,13 @@ function getBudgetStatus(budget) {
   return {
     percentage,
     status: "safe",
-    label: "On Track",
+    label: texts.onTrack,
     progressClass: "progress-safe",
     statusClass: "status-safe"
   };
 }
 
 // Update Summary Cards
-
 function updateSummary() {
   const totalBudget = budgets.reduce(
     (sum, budget) => sum + budget.limit, 0
@@ -118,7 +197,6 @@ function updateSummary() {
 }
 
 // Display Budget Cards
-
 function displayBudgets(data = budgets) {
   budgetGrid.innerHTML = "";
   const emptyState = document.getElementById("budgetEmptyState");
@@ -142,15 +220,29 @@ function displayBudgets(data = budgets) {
             <i data-lucide="wallet"></i>
           </div>
           <div>
-            <h3>${escapeHTML(budget.name)}</h3>
-            <p>${escapeHTML(budget.category)} • ${escapeHTML(budget.period)}</p>
+            <h3>${escapeHTML(displayBudgetName(budget.name))}</h3>
+            <p>
+              ${escapeHTML(displayCategory(budget.category))}
+              •
+              ${escapeHTML(displayPeriod(budget.period))}
+            </p>
           </div>
         </div>
         <div class="budget-actions">
-          <button class="edit-budget" data-id="${budget.id}" aria-label="Edit budget">
+          <button
+            class="edit-budget"
+            data-id="${budget.id}"
+            aria-label="${texts.edit}"
+            title="${texts.edit}"
+          >
             <i data-lucide="pencil"></i>
           </button>
-          <button class="delete-budget" data-id="${budget.id}" aria-label="Delete budget">
+          <button
+            class="delete-budget"
+            data-id="${budget.id}"
+            aria-label="${texts.delete}"
+            title="${texts.delete}"
+          >
             <i data-lucide="trash-2"></i>
           </button>
         </div>
@@ -170,9 +262,11 @@ function displayBudgets(data = budgets) {
           ${result.label} · ${Math.round(result.percentage)}%
         </span>
         <span class="budget-remaining">
-          ${remaining >= 0
-          ? formatCurrency(remaining) + " left"
-          : formatCurrency(Math.abs(remaining)) + " over"}
+          ${
+            remaining >= 0
+              ? formatCurrency(remaining) + " " + texts.left
+              : formatCurrency(Math.abs(remaining)) + " " + texts.over
+          }
         </span>
       </div>
     `;
@@ -182,7 +276,6 @@ function displayBudgets(data = budgets) {
 }
 
 // Filter Budgets
-
 function filterBudgets() {
   const selectedStatus = budgetFilter.value;
   if (selectedStatus === "all") {
@@ -196,23 +289,20 @@ function filterBudgets() {
 }
 
 // Open and Close Modal
-
 function openModal() {
   budgetForm.reset();
   editingBudgetId = null;
   document.getElementById("modalTitle").textContent =
-    "Create New Budget";
+    texts.create;
   document.getElementById("saveBudgetBtn").textContent =
-    "Save Budget";
+    texts.save;
   budgetModal.classList.add("show");
 }
-
 function closeModal() {
   budgetModal.classList.remove("show");
   budgetForm.reset();
   editingBudgetId = null;
 }
-
 openBudgetModal.addEventListener("click", openModal);
 emptyCreateBtn.addEventListener("click", openModal);
 closeBudgetModal.addEventListener("click", closeModal);
@@ -224,7 +314,6 @@ budgetModal.addEventListener("click", function (event) {
 });
 
 // Add or Update Budget
-
 budgetForm.addEventListener("submit", function (event) {
   event.preventDefault();
   const name = document.getElementById("budgetName").value.trim();
@@ -232,7 +321,7 @@ budgetForm.addEventListener("submit", function (event) {
   const limit = Number(document.getElementById("budgetLimit").value);
   const period = document.getElementById("budgetPeriod").value;
   if (!name || !category || !Number.isFinite(limit) || limit <= 0) {
-    alert("Please enter valid budget information.");
+    alert(texts.invalid);
     return;
   }
   if (editingBudgetId !== null) {
@@ -263,7 +352,6 @@ budgetForm.addEventListener("submit", function (event) {
 });
 
 // Edit Budget
-
 function editBudget(id) {
   const budget = budgets.find(item => item.id === id);
   if (!budget) return;
@@ -273,18 +361,15 @@ function editBudget(id) {
   document.getElementById("budgetLimit").value = budget.limit;
   document.getElementById("budgetPeriod").value = budget.period;
   document.getElementById("modalTitle").textContent =
-    "Edit Budget";
+    texts.editTitle;
   document.getElementById("saveBudgetBtn").textContent =
-    "Update Budget";
+    texts.update;
   budgetModal.classList.add("show");
 }
 
 // Delete Budget
-
 function deleteBudget(id) {
-  const confirmed = confirm(
-    "Are you sure you want to delete this budget?"
-  );
+  const confirmed = confirm(texts.confirmDelete);
   if (!confirmed) return;
   budgets = budgets.filter(item => item.id !== id);
   saveBudgets();
@@ -293,7 +378,6 @@ function deleteBudget(id) {
 }
 
 // Escape HTML
-
 function escapeHTML(value) {
   return String(value).replace(/[&<>"']/g, function (character) {
     const entities = {
@@ -308,7 +392,6 @@ function escapeHTML(value) {
 }
 
 // Event Delegation
-
 budgetGrid.addEventListener("click", function (event) {
   const editButton = event.target.closest(".edit-budget");
   const deleteButton = event.target.closest(".delete-budget");
@@ -321,7 +404,6 @@ budgetGrid.addEventListener("click", function (event) {
 });
 
 // Sidebar Toggle
-
 const sidebarToggle = document.getElementById("sidebarToggle");
 const sidebar = document.getElementById("sidebar");
 if (sidebarToggle && sidebar) {
@@ -331,7 +413,6 @@ if (sidebarToggle && sidebar) {
 }
 
 // Initialize Page
-
 saveBudgets();
 updateSummary();
 displayBudgets();

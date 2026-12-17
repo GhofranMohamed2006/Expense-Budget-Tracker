@@ -4,118 +4,207 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pennywise | Sign Up</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="../css/auth.css">
 </head>
+
 <body>
   <main class="auth-page">
+
     <div class="auth-visual">
       <a href="../index.html" class="logo">
         <span class="logo-icon">✦</span>
         <span class="logo-text">Pennywise</span>
       </a>
+
       <div class="visual-content">
-        <span class="section-subtitle">
+        <span class="section-subtitle" data-i18n="START SOMETHING GREAT">
           START SOMETHING GREAT
         </span>
+
         <h1>
-          Your Journey to
-          <span>Financial Freedom Starts Here.</span>
+          <span data-i18n="Your Journey to">Your Journey to</span>
+          <span data-i18n="Financial Freedom Starts Here.">Financial Freedom Starts Here.</span>
         </h1>
-        <p>
+
+        <p data-i18n="Build better money habits, organize your finances and turn your financial goals into reality.">
           Build better money habits, organize your finances
           and turn your financial goals into reality.
         </p>
+
         <div class="visual-decoration">
           <span>✦</span>
           <span>✧</span>
           <span>✦</span>
         </div>
       </div>
-      <p class="visual-footer">
+
+      <p class="visual-footer" data-i18n="Every great journey starts with one step.">
         Every great journey starts with one step.
       </p>
     </div>
+
     <div class="auth-form-container">
       <div class="auth-form-wrapper">
-        <a href="../index.html" class="back-home">
+
+        <a href="../index.html" class="back-home" data-i18n="Back to Home">
           ← Back to Home
         </a>
+
         <div class="form-heading">
-          <span class="section-subtitle">
+          <span class="section-subtitle" data-i18n="CREATE YOUR ACCOUNT">
             CREATE YOUR ACCOUNT
           </span>
-          <h2>Sign Up</h2>
-          <p>
+
+          <h2 data-i18n="Sign Up">Sign Up</h2>
+
+          <p data-i18n="Join Pennywise and start managing your money.">
             Join Pennywise and start managing your money.
           </p>
         </div>
+
         <form id="registerForm">
+
           <div class="form-group">
-            <label for="registerName">
+            <label for="registerName" data-i18n="Full Name">
               Full Name
             </label>
+
             <input
               type="text"
               id="registerName"
               placeholder="Enter your full name"
+              data-i18n-placeholder="Enter your full name"
               required
             >
           </div>
+
           <div class="form-group">
-            <label for="registerEmail">
+            <label for="registerEmail" data-i18n="Email Address">
               Email Address
             </label>
+
             <input
               type="email"
               id="registerEmail"
               placeholder="name@example.com"
+              data-i18n-placeholder="name@example.com"
               required
             >
           </div>
+
           <div class="form-group">
-            <label for="registerPassword">
+            <label for="registerPassword" data-i18n="Password">
               Password
             </label>
+
             <input
               type="password"
               id="registerPassword"
               placeholder="Create a password"
+              data-i18n-placeholder="Create a password"
               minlength="8"
               required
             >
           </div>
+
           <div class="form-group">
-            <label for="confirmPassword">
+            <label for="confirmPassword" data-i18n="Confirm Password">
               Confirm Password
             </label>
+
             <input
               type="password"
               id="confirmPassword"
               placeholder="Confirm your password"
+              data-i18n-placeholder="Confirm your password"
               required
             >
           </div>
+
           <label class="terms-checkbox">
             <input type="checkbox" id="acceptTerms" required>
-            <span>
+            <span data-i18n="I agree to the Terms & Conditions.">
               I agree to the Terms & Conditions.
             </span>
           </label>
-          <button type="submit" class="auth-btn">
+
+          <button type="submit" class="auth-btn" data-i18n="Create Account">
             Create Account
           </button>
+
           <p class="form-message" id="registerMessage"></p>
         </form>
+
         <p class="auth-switch">
-          Already have an account?
-          <a href="login.html">Log In</a>
+          <span data-i18n="Already have an account?">Already have an account?</span>
+          <a href="login.html" data-i18n="Log In">Log In</a>
         </p>
+
       </div>
     </div>
+
   </main>
+
+  <script src="../js/translations.js"></script>
+
+  <script>
+    Object.assign(translations.English, {
+      "START SOMETHING GREAT": "START SOMETHING GREAT",
+      "Your Journey to": "Your Journey to",
+      "Financial Freedom Starts Here.": "Financial Freedom Starts Here.",
+      "Build better money habits, organize your finances and turn your financial goals into reality.": "Build better money habits, organize your finances and turn your financial goals into reality.",
+      "Every great journey starts with one step.": "Every great journey starts with one step.",
+      "Back to Home": "← Back to Home",
+      "CREATE YOUR ACCOUNT": "CREATE YOUR ACCOUNT",
+      "Sign Up": "Sign Up",
+      "Join Pennywise and start managing your money.": "Join Pennywise and start managing your money.",
+      "Full Name": "Full Name",
+      "Enter your full name": "Enter your full name",
+      "Email Address": "Email Address",
+      "name@example.com": "name@example.com",
+      "Password": "Password",
+      "Create a password": "Create a password",
+      "Confirm Password": "Confirm Password",
+      "Confirm your password": "Confirm your password",
+      "I agree to the Terms & Conditions.": "I agree to the Terms & Conditions.",
+      "Create Account": "Create Account",
+      "Already have an account?": "Already have an account?",
+      "Log In": "Log In"
+    });
+
+    Object.assign(translations.Arabic, {
+      "START SOMETHING GREAT": "ابدأ شيئًا رائعًا",
+      "Your Journey to": "رحلتك نحو",
+      "Financial Freedom Starts Here.": "الحرية المالية تبدأ من هنا.",
+      "Build better money habits, organize your finances and turn your financial goals into reality.": "اكتسب عادات مالية أفضل، ونظّم أموالك، وحوّل أهدافك المالية إلى حقيقة.",
+      "Every great journey starts with one step.": "كل رحلة عظيمة تبدأ بخطوة واحدة.",
+      "Back to Home": "← العودة للرئيسية",
+      "CREATE YOUR ACCOUNT": "أنشئ حسابك",
+      "Sign Up": "إنشاء حساب",
+      "Join Pennywise and start managing your money.": "انضم إلى Pennywise وابدأ في إدارة أموالك.",
+      "Full Name": "الاسم بالكامل",
+      "Enter your full name": "أدخل اسمك بالكامل",
+      "Email Address": "البريد الإلكتروني",
+      "name@example.com": "name@example.com",
+      "Password": "كلمة المرور",
+      "Create a password": "أنشئ كلمة مرور",
+      "Confirm Password": "تأكيد كلمة المرور",
+      "Confirm your password": "أعد إدخال كلمة المرور",
+      "I agree to the Terms & Conditions.": "أوافق على الشروط والأحكام.",
+      "Create Account": "إنشاء الحساب",
+      "Already have an account?": "لديك حساب بالفعل؟",
+      "Log In": "تسجيل الدخول"
+    });
+
+    const savedLanguage = localStorage.getItem("language") || "English";
+    applyLanguage(savedLanguage);
+  </script>
+
   <script src="../js/auth.js"></script>
 </body>
 </html>
