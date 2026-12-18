@@ -36,6 +36,35 @@
     return localStorage.getItem("token");
   }
 
+  function getCurrentUser() {
+  try {
+    return JSON.parse(localStorage.getItem("user")) || {};
+  } catch {
+    return {};
+  }
+}
+
+function updateUserProfile() {
+  const user = getCurrentUser();
+  const fullName = user.fullName || user.email || "User";
+
+  document.querySelectorAll(".user-info h4").forEach(element => {
+    element.textContent = fullName;
+  });
+
+  document.querySelectorAll(".user-avatar").forEach(element => {
+    const initials = fullName
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map(part => part[0])
+      .join("")
+      .toUpperCase();
+
+    element.textContent = initials || "U";
+  });
+}
+
   function loginUrl() {
     return location.pathname.includes("/pages/") ? "login.html" : "pages/login.html";
   }
@@ -155,6 +184,7 @@
   window.PW = {
     API_BASE, TYPE_IDS, ApiError,
     typeKey, catTypeName, getToken, logout, requireAuth,
+    getCurrentUser, updateUserProfile,
     apiFetch, getDefaultAccountId,
     categoryIcon, saveCategoryIcon, escapeHTML, formatCurrency
   };
