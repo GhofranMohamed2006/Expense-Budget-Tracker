@@ -6,8 +6,7 @@
 (function () {
   // Change this ONE line (or set window.PENNYWISE_API_BASE before this
   // script loads) when the backend is deployed somewhere else.
-  const API_BASE = (window.PENNYWISE_API_BASE || "https://localhost:51342").replace(/\/$/, "");
-
+  const API_BASE = (window.PENNYWISE_API_BASE || "https://pennywise-api.runasp.net").replace(/\/$/, "");
   const PUBLIC_PAGES = ["", "index.html", "login.html", "register.html"];
 
   // Backend enums are numbers unless JsonStringEnumConverter is enabled.
