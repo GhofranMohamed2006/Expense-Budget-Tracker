@@ -452,3 +452,6 @@ appsettings.Development.json
 # Temporary files
 *.tmp
 *.bak
+
+bin/
+obj/

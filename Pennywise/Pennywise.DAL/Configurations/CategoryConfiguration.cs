@@ -11,7 +11,12 @@ public class CategoryConfiguration : IEntityTypeConfiguration<Category>
 
     public void Configure(EntityTypeBuilder<Category> b)
     {
-        b.ToTable("Categories");
+        b.ToTable("Categories", table =>
+        {
+            table.HasCheckConstraint(
+                "CK_Categories_Default_User",
+                "([IsDefault] = 1 AND [UserId] IS NULL) OR ([IsDefault] = 0 AND [UserId] IS NOT NULL)");
+        });
         b.HasKey(c => c.Id);
         b.Property(c => c.Name).IsRequired().HasMaxLength(100);
         b.Property(c => c.Type).HasConversion<string>().HasMaxLength(20).IsRequired();
@@ -20,7 +25,9 @@ public class CategoryConfiguration : IEntityTypeConfiguration<Category>
         b.HasOne(c => c.User).WithMany(u => u.Categories)
             .HasForeignKey(c => c.UserId).IsRequired(false).OnDelete(DeleteBehavior.Restrict);
 
-        b.HasIndex(c => c.UserId);
+        b.HasIndex(c => new { c.UserId, c.Type, c.Name })
+            .IsUnique()
+            .HasFilter("[UserId] IS NOT NULL");
 
         b.HasData(
             Seed(1, "Food", CategoryType.Expense), Seed(2, "Transport", CategoryType.Expense),

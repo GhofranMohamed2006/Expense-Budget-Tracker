@@ -348,9 +348,14 @@ namespace Pennywise.DAL.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId", "Type", "Name")
+                        .IsUnique()
+                        .HasFilter("[UserId] IS NOT NULL");
 
-                    b.ToTable("Categories", (string)null);
+                    b.ToTable("Categories", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Categories_Default_User", "([IsDefault] = 1 AND [UserId] IS NULL) OR ([IsDefault] = 0 AND [UserId] IS NOT NULL)");
+                        });
 
                     b.HasData(
                         new
@@ -512,6 +517,45 @@ namespace Pennywise.DAL.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Pennywise.DAL.Entities.UserSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("BudgetNotifications")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<bool>("ReportNotifications")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Theme")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<bool>("TransactionNotifications")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("UserSettings");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -635,6 +679,17 @@ namespace Pennywise.DAL.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Pennywise.DAL.Entities.UserSettings", b =>
+                {
+                    b.HasOne("Pennywise.DAL.Entities.ApplicationUser", "User")
+                        .WithOne("Settings")
+                        .HasForeignKey("Pennywise.DAL.Entities.UserSettings", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Pennywise.DAL.Entities.Account", b =>
                 {
                     b.Navigation("IncomingTransfers");
@@ -649,6 +704,8 @@ namespace Pennywise.DAL.Migrations
                     b.Navigation("Budgets");
 
                     b.Navigation("Categories");
+
+                    b.Navigation("Settings");
 
                     b.Navigation("Transactions");
                 });

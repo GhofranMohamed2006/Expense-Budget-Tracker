@@ -152,6 +152,11 @@ namespace Pennywise.BLL.Services.Transactions
                 throw new KeyNotFoundException($"Source account with ID {dto.AccountId} was not found or does not belong to you.");
             }
 
+            if (!sourceAccount.IsActive)
+            {
+                throw new InvalidOperationException("Cannot create a transaction using an inactive source account.");
+            }
+
             int? finalCategoryId = null;
             int? finalTransferToAccountId = null;
 
@@ -201,6 +206,11 @@ namespace Pennywise.BLL.Services.Transactions
                 if (destAccount == null)
                 {
                     throw new KeyNotFoundException($"Destination account with ID {dto.TransferToAccountId.Value} was not found or does not belong to you.");
+                }
+
+                if (!destAccount.IsActive)
+                {
+                    throw new InvalidOperationException("Cannot transfer money to an inactive destination account.");
                 }
 
                 finalTransferToAccountId = destAccount.Id;
