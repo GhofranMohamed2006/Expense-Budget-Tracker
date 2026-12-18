@@ -9,20 +9,40 @@ const themeColor = name =>
 // Chart translations
 const chartTexts = {
   English: {
-    weeks: ["Week 1", "Week 2", "Week 3", "Week 4"],
     income: "Income",
     expenses: "Expenses",
-    categories: ["Food", "Shopping", "Transport", "Entertainment"]
+    noData: "No expenses yet",
+    noTransactions: "No transactions yet",
+    loadError: "Could not load the dashboard."
   },
   Arabic: {
-    weeks: ["الأسبوع 1", "الأسبوع 2", "الأسبوع 3", "الأسبوع 4"],
     income: "الدخل",
     expenses: "المصروفات",
-    categories: ["طعام", "تسوق", "مواصلات", "ترفيه"]
+    noData: "لا توجد مصروفات بعد",
+    noTransactions: "لا توجد معاملات بعد",
+    loadError: "تعذر تحميل لوحة التحكم."
   }
 };
 
 const chartLanguage = chartTexts[currentLanguage] || chartTexts.English;
+
+const categoryNameTranslations = {
+  Food: "طعام",
+  Shopping: "تسوق",
+  Transportation: "مواصلات",
+  Health: "صحة",
+  Education: "تعليم",
+  Entertainment: "ترفيه",
+  Salary: "راتب",
+  Freelance: "عمل حر",
+  Bills: "فواتير",
+  Rent: "إيجار",
+  Other: "أخرى"
+};
+
+function displayCategoryName(name) {
+  return isArabic ? categoryNameTranslations[name] || name : name;
+}
 
 // Lucide Icons
 lucide.createIcons();
@@ -46,24 +66,98 @@ if (addTransactionBtn) {
   });
 }
 
-// Income vs Expenses Chart
-const spendingCanvas = document.getElementById("spendingChart");
+// Chart period (select value -> API period name)
+const PERIODS = { week: "Last7Days", month: "ThisMonth", year: "ThisYear" };
+const chartPeriodSelect = document.getElementById("chartPeriod");
 
-if (spendingCanvas) {
-  new Chart(spendingCanvas, {
+function setText(id, value) {
+  const element = document.getElementById(id);
+  if (element) element.textContent = value;
+}
+
+// ---- Summary cards ----
+async function loadCards() {
+  const month = new Date().getMonth() + 1;
+  const year = new Date().getFullYear();
+
+  const [accounts, summary, budgets] = await Promise.all([
+    PW.apiFetch("/api/accounts"),
+    PW.apiFetch("/api/reports/summary?period=ThisMonth"),
+    PW.apiFetch("/api/budgetsapi?month=" + month + "&year=" + year)
+  ]);
+
+  const balance = accounts
+    .filter(account => account.isActive)
+    .reduce((sum, account) => sum + Number(account.currentBalance), 0);
+  const monthlyBudget = budgets.reduce(
+    (sum, budget) => sum + Number(budget.amount), 0
+  );
+
+  setText("totalBalance", PW.formatCurrency(balance));
+  setText("totalIncome", PW.formatCurrency(summary.totalIncome));
+  setText("totalExpenses", PW.formatCurrency(summary.totalExpenses));
+  setText("monthlyBudget", PW.formatCurrency(monthlyBudget));
+}
+
+// ---- Recent transactions ----
+async function loadRecentTransactions() {
+  const tbody = document.getElementById("transactionsList");
+  if (!tbody) return;
+
+  const rows = await PW.apiFetch("/api/transactions?pageNumber=1&pageSize=5");
+  tbody.innerHTML = "";
+
+  if (rows.length === 0) {
+    tbody.innerHTML =
+      `<tr><td colspan="4">${chartLanguage.noTransactions}</td></tr>`;
+    return;
+  }
+
+  rows.forEach(item => {
+    const type = PW.typeKey(item.type);
+    const sign = type === "income" ? "+" : type === "expense" ? "-" : "";
+    const amountClass = type === "income" ? "income-amount" : "expense-amount";
+    const date = new Date(String(item.transactionDate).slice(0, 10) + "T00:00:00")
+      .toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+
+    const row = document.createElement("tr");
+    row.innerHTML = `
+      <td>${PW.escapeHTML(item.description || "")}</td>
+      <td>${PW.escapeHTML(displayCategoryName(item.categoryName || "—"))}</td>
+      <td>${date}</td>
+      <td class="${amountClass}">${sign} ${PW.formatCurrency(item.amount)}</td>
+    `;
+    tbody.appendChild(row);
+  });
+}
+
+// ---- Charts ----
+let spendingChart = null;
+let categoryChart = null;
+
+const categoryColors = [
+  "#6FB8E6", "#F2E199", "#69D6A3", "#E6A76C", "#A8A5D8", "#E87979", "#91B7C9"
+];
+
+function renderSpendingChart(rows) {
+  const canvas = document.getElementById("spendingChart");
+  if (!canvas) return;
+  if (spendingChart) spendingChart.destroy();
+
+  spendingChart = new Chart(canvas, {
     type: "bar",
     data: {
-      labels: chartLanguage.weeks,
+      labels: rows.map(row => row.label),
       datasets: [
         {
           label: chartLanguage.income,
-          data: [4000, 5000, 3500, 6000],
+          data: rows.map(row => Number(row.income)),
           backgroundColor: "#6FB8E6",
           borderRadius: 6
         },
         {
           label: chartLanguage.expenses,
-          data: [1500, 2200, 1800, 2500],
+          data: rows.map(row => Number(row.expenses)),
           backgroundColor: "#F2E199",
           borderRadius: 6
         }
@@ -74,50 +168,42 @@ if (spendingCanvas) {
       maintainAspectRatio: false,
       plugins: {
         legend: {
-          labels: {
-            color: themeColor("--color-text"),
-            usePointStyle: true
-          }
+          labels: { color: themeColor("--color-text"), usePointStyle: true }
         }
       },
       scales: {
         x: {
-          ticks: {
-            color: themeColor("--color-text-muted")
-          },
-          grid: {
-            display: false
-          }
+          ticks: { color: themeColor("--color-text-muted") },
+          grid: { display: false }
         },
         y: {
-          ticks: {
-            color: themeColor("--color-text-muted")
-          },
-          grid: {
-            color: themeColor("--color-border")
-          }
+          beginAtZero: true,
+          ticks: { color: themeColor("--color-text-muted") },
+          grid: { color: themeColor("--color-border") }
         }
       }
     }
   });
 }
 
-// Expense Categories Chart
-const categoryCanvas = document.getElementById("categoryChart");
+function renderCategoryChart(rows) {
+  const canvas = document.getElementById("categoryChart");
+  if (!canvas) return;
+  if (categoryChart) categoryChart.destroy();
 
-if (categoryCanvas) {
-  new Chart(categoryCanvas, {
+  const hasData = rows.length > 0;
+
+  categoryChart = new Chart(canvas, {
     type: "doughnut",
     data: {
-      labels: chartLanguage.categories,
+      labels: hasData
+        ? rows.map(row => displayCategoryName(row.categoryName))
+        : [chartLanguage.noData],
       datasets: [{
-        data: [35, 30, 20, 15],
-        backgroundColor: [
-          "#6FB8E6",
-          "#F2E199",
-          "#69D6A3",
-          "#E6A76C"
-        ],
+        data: hasData ? rows.map(row => Number(row.amount)) : [1],
+        backgroundColor: hasData
+          ? rows.map((_, index) => categoryColors[index % categoryColors.length])
+          : ["#29415C"],
         borderColor: themeColor("--color-surface"),
         borderWidth: 4,
         hoverOffset: 8
@@ -134,8 +220,43 @@ if (categoryCanvas) {
             padding: 18,
             usePointStyle: true
           }
+        },
+        tooltip: {
+          callbacks: {
+            label: context =>
+              hasData
+                ? context.label + ": " + PW.formatCurrency(context.raw)
+                : chartLanguage.noData
+          }
         }
       }
     }
   });
 }
+
+async function loadCharts() {
+  const period = PERIODS[chartPeriodSelect ? chartPeriodSelect.value : "month"] || "ThisMonth";
+  const [series, distribution] = await Promise.all([
+    PW.apiFetch("/api/reports/income-expenses?period=" + period),
+    PW.apiFetch("/api/reports/expense-distribution?period=" + period)
+  ]);
+  renderSpendingChart(series);
+  renderCategoryChart(distribution);
+}
+
+if (chartPeriodSelect) {
+  chartPeriodSelect.addEventListener("change", () => {
+    loadCharts().catch(error => alert(error.message));
+  });
+}
+
+// ---- Initialize ----
+async function init() {
+  try {
+    await Promise.all([loadCards(), loadRecentTransactions(), loadCharts()]);
+  } catch (error) {
+    alert(chartLanguage.loadError + " " + error.message);
+  }
+  lucide.createIcons();
+}
+init();

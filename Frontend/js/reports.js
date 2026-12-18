@@ -105,15 +105,6 @@ const themeColor = name =>
 
 
 // ===============================
-// Get Transactions
-// ===============================
-
-const transactions = JSON.parse(
-  localStorage.getItem("pennywiseTransactions")
-) || [];
-
-
-// ===============================
 // DOM Elements
 // ===============================
 
@@ -122,70 +113,32 @@ const reportPeriod = document.getElementById("reportPeriod");
 let incomeExpenseChart = null;
 let expenseCategoryChart = null;
 
+// Select value -> API period name
+const PERIODS = {
+  week: "Last7Days",
+  month: "ThisMonth",
+  year: "ThisYear",
+  all: "AllTime"
+};
+
 
 // ===============================
 // Format Currency
 // ===============================
 
 function formatCurrency(amount) {
-  return new Intl.NumberFormat("en-EG", {
-    style: "currency",
-    currency: "EGP",
-    maximumFractionDigits: 2
-  }).format(amount);
+  return PW.formatCurrency(amount);
 }
 
 
 // ===============================
-// Filter Transactions by Period
+// Summary Cards (data comes from /api/reports/summary)
 // ===============================
 
-function getFilteredTransactions() {
-  const period = reportPeriod.value;
-  const today = new Date();
-
-  return transactions.filter(transaction => {
-    const date = new Date(transaction.date + "T00:00:00");
-
-    if (Number.isNaN(date.getTime())) return false;
-
-    if (period === "week") {
-      const start = new Date(today);
-
-      start.setDate(today.getDate() - 6);
-      start.setHours(0, 0, 0, 0);
-
-      return date >= start && date <= today;
-    }
-
-    if (period === "month") {
-      return date.getMonth() === today.getMonth() &&
-        date.getFullYear() === today.getFullYear();
-    }
-
-    if (period === "year") {
-      return date.getFullYear() === today.getFullYear();
-    }
-
-    return true;
-  });
-}
-
-
-// ===============================
-// Calculate Summary
-// ===============================
-
-function calculateSummary(data) {
-  const income = data
-    .filter(item => item.type === "income")
-    .reduce((sum, item) => sum + Number(item.amount), 0);
-
-  const expenses = data
-    .filter(item => item.type === "expense")
-    .reduce((sum, item) => sum + Number(item.amount), 0);
-
-  const savings = income - expenses;
+function showSummary(dto) {
+  const income = Number(dto.totalIncome);
+  const expenses = Number(dto.totalExpenses);
+  const savings = Number(dto.netSavings);
 
   document.getElementById("reportIncome").textContent =
     formatCurrency(income);
@@ -200,37 +153,17 @@ function calculateSummary(data) {
     savings < 0 ? "#E87979" : "";
 
   document.getElementById("reportCount").textContent =
-    data.length;
+    dto.totalTransactions;
 
   return { income, expenses, savings };
 }
 
 
 // ===============================
-// Get Category Totals
+// Income vs Expenses Chart (one group of bars per label)
 // ===============================
 
-function getCategoryTotals(data) {
-  const totals = {};
-
-  data
-    .filter(item => item.type === "expense")
-    .forEach(item => {
-      const category = item.category || "Other";
-
-      totals[category] =
-        (totals[category] || 0) + Number(item.amount);
-    });
-
-  return totals;
-}
-
-
-// ===============================
-// Income vs Expenses Chart
-// ===============================
-
-function renderIncomeExpenseChart(summary) {
+function renderIncomeExpenseChart(rows) {
   const canvas = document.getElementById("incomeExpenseChart");
 
   if (incomeExpenseChart) {
@@ -241,21 +174,22 @@ function renderIncomeExpenseChart(summary) {
     type: "bar",
 
     data: {
-      labels: [texts.income, texts.expenses],
+      labels: rows.map(row => row.label),
 
-      datasets: [{
-        label: texts.amount,
-
-        data: [summary.income, summary.expenses],
-
-        backgroundColor: [
-          "#6FB8E6",
-          "#E87979"
-        ],
-
-        borderRadius: 8,
-        barThickness: 55
-      }]
+      datasets: [
+        {
+          label: texts.income,
+          data: rows.map(row => Number(row.income)),
+          backgroundColor: "#6FB8E6",
+          borderRadius: 8
+        },
+        {
+          label: texts.expenses,
+          data: rows.map(row => Number(row.expenses)),
+          backgroundColor: "#E87979",
+          borderRadius: 8
+        }
+      ]
     },
 
     options: {
@@ -264,7 +198,10 @@ function renderIncomeExpenseChart(summary) {
 
       plugins: {
         legend: {
-          display: false
+          labels: {
+            color: themeColor("--color-text"),
+            usePointStyle: true
+          }
         }
       },
 
@@ -572,22 +509,37 @@ function renderBreakdown(categoryTotals) {
 // Update Report
 // ===============================
 
-function updateReport() {
-  const data = getFilteredTransactions();
+async function updateReport() {
+  const period = PERIODS[reportPeriod.value] || "ThisMonth";
+  const query = "?period=" + period;
 
-  const summary = calculateSummary(data);
+  try {
+    const [summaryDto, series, distribution] = await Promise.all([
+      PW.apiFetch("/api/reports/summary" + query),
+      PW.apiFetch("/api/reports/income-expenses" + query),
+      PW.apiFetch("/api/reports/expense-distribution" + query)
+    ]);
 
-  const categoryTotals = getCategoryTotals(data);
+    const summary = showSummary(summaryDto);
 
-  renderIncomeExpenseChart(summary);
+    // { categoryName: amount } is the shape the chart / insights code expects
+    const categoryTotals = {};
+    distribution.forEach(item => {
+      categoryTotals[item.categoryName || "Other"] = Number(item.amount);
+    });
 
-  renderCategoryChart(categoryTotals);
+    renderIncomeExpenseChart(series);
 
-  renderInsights(summary, categoryTotals);
+    renderCategoryChart(categoryTotals);
 
-  renderBreakdown(categoryTotals);
+    renderInsights(summary, categoryTotals);
 
-  lucide.createIcons();
+    renderBreakdown(categoryTotals);
+
+    lucide.createIcons();
+  } catch (error) {
+    alert(error.message);
+  }
 }
 
 

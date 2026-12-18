@@ -13,8 +13,8 @@ const categoryTexts = {
     save: "Save Category",
     editTitle: "Edit Category",
     update: "Update Category",
-    duplicate: "This category already exists.",
-    confirmDelete: "Are you sure you want to delete this category?"
+    confirmDelete: "Are you sure you want to delete this category?",
+    loadError: "Could not load categories."
   },
 
   Arabic: {
@@ -26,8 +26,8 @@ const categoryTexts = {
     save: "حفظ التصنيف",
     editTitle: "تعديل التصنيف",
     update: "تحديث التصنيف",
-    duplicate: "هذا التصنيف موجود بالفعل.",
-    confirmDelete: "هل أنت متأكد أنك تريد حذف هذا التصنيف؟"
+    confirmDelete: "هل أنت متأكد أنك تريد حذف هذا التصنيف؟",
+    loadError: "تعذر تحميل التصنيفات."
   }
 };
 
@@ -42,7 +42,10 @@ const categoryNameTranslations = {
   Education: "تعليم",
   Entertainment: "ترفيه",
   Salary: "راتب",
-  Freelance: "عمل حر"
+  Freelance: "عمل حر",
+  Bills: "فواتير",
+  Rent: "إيجار",
+  Other: "أخرى"
 };
 
 function displayCategoryName(name) {
@@ -57,43 +60,34 @@ function displayCategoryType(type) {
   return type === "Income" ? texts.income : texts.expense;
 }
 
-// Default Categories
-
-const defaultCategories = [
-  { id: 1, name: "Food", type: "Expense", icon: "utensils" },
-  { id: 2, name: "Shopping", type: "Expense", icon: "shopping-bag" },
-  { id: 3, name: "Transportation", type: "Expense", icon: "car" },
-  { id: 4, name: "Health", type: "Expense", icon: "heart-pulse" },
-  { id: 5, name: "Education", type: "Expense", icon: "graduation-cap" },
-  { id: 6, name: "Entertainment", type: "Expense", icon: "gamepad-2" },
-  { id: 7, name: "Salary", type: "Income", icon: "briefcase" },
-  { id: 8, name: "Freelance", type: "Income", icon: "wallet" }
-];
-
-let categories = JSON.parse(
-  localStorage.getItem("pennywiseCategories")
-) || defaultCategories;
-
+// Categories come from the API (default ones + the user's own)
+let categories = [];
 let editingCategoryId = null;
 
 // DOM Elements
-
 const categoriesGrid = document.getElementById("categoriesGrid");
 const categoryModal = document.getElementById("categoryModal");
 const categoryForm = document.getElementById("categoryForm");
 const categoryFilter = document.getElementById("categoryFilter");
+const saveCategoryBtn = document.getElementById("saveCategoryBtn");
 
-// Save Categories
+// Map an API category to the shape the UI uses
+function normalizeCategory(item) {
+  return {
+    id: item.id,
+    name: item.name,
+    type: PW.catTypeName(item.type),
+    isDefault: item.isDefault,
+    icon: PW.categoryIcon(item)
+  };
+}
 
-function saveCategories() {
-  localStorage.setItem(
-    "pennywiseCategories",
-    JSON.stringify(categories)
-  );
+async function loadCategories() {
+  const rows = await PW.apiFetch("/api/categories");
+  categories = rows.map(normalizeCategory);
 }
 
 // Update Summary
-
 function updateSummary() {
   document.getElementById("totalCategories").textContent =
     categories.length;
@@ -106,7 +100,6 @@ function updateSummary() {
 }
 
 // Display Categories
-
 function displayCategories(data = categories) {
   categoriesGrid.innerHTML = "";
 
@@ -124,15 +117,9 @@ function displayCategories(data = categories) {
     const card = document.createElement("article");
     card.className = "category-card";
 
-    card.innerHTML = `
-      <div class="category-card-top">
-
-        <div class="category-card-icon">
-          <i data-lucide="${escapeHTML(category.icon)}"></i>
-        </div>
-
+    // Default (system) categories are read-only on the server
+    const actions = category.isDefault ? "" : `
         <div class="category-card-actions">
-
           <button
             class="edit-category"
             data-id="${category.id}"
@@ -150,11 +137,18 @@ function displayCategories(data = categories) {
           >
             <i data-lucide="trash-2"></i>
           </button>
+        </div>`;
 
+    card.innerHTML = `
+      <div class="category-card-top">
+
+        <div class="category-card-icon">
+          <i data-lucide="${PW.escapeHTML(category.icon)}"></i>
         </div>
+        ${actions}
       </div>
 
-      <h3>${escapeHTML(displayCategoryName(category.name))}</h3>
+      <h3>${PW.escapeHTML(displayCategoryName(category.name))}</h3>
 
       <span class="category-type ${category.type.toLowerCase()}">
         ${displayCategoryType(category.type)}
@@ -168,7 +162,6 @@ function displayCategories(data = categories) {
 }
 
 // Filter Categories
-
 function filterCategories() {
   const selectedType = categoryFilter.value;
 
@@ -180,7 +173,6 @@ function filterCategories() {
 }
 
 // Modal Functions
-
 function openCategoryModal() {
   categoryForm.reset();
   editingCategoryId = null;
@@ -188,8 +180,7 @@ function openCategoryModal() {
   document.getElementById("categoryModalTitle").textContent =
     texts.addTitle;
 
-  document.getElementById("saveCategoryBtn").textContent =
-    texts.save;
+  saveCategoryBtn.textContent = texts.save;
 
   categoryModal.classList.add("show");
 }
@@ -216,8 +207,7 @@ categoryModal.addEventListener("click", event => {
 });
 
 // Add / Update Category
-
-categoryForm.addEventListener("submit", event => {
+categoryForm.addEventListener("submit", async event => {
   event.preventDefault();
 
   const name = document.getElementById("categoryName").value.trim();
@@ -226,48 +216,42 @@ categoryForm.addEventListener("submit", event => {
 
   if (!name) return;
 
-  const duplicate = categories.some(category =>
-    category.name.toLowerCase() === name.toLowerCase() &&
-    category.id !== editingCategoryId
-  );
+  saveCategoryBtn.disabled = true;
 
-  if (duplicate) {
-    alert(texts.duplicate);
-    return;
-  }
+  try {
+    const body = { name, type: type === "Income" ? 0 : 1 };
 
-  if (editingCategoryId !== null) {
-    const category = categories.find(
-      item => item.id === editingCategoryId
-    );
-
-    if (category) {
-      category.name = name;
-      category.type = type;
-      category.icon = icon;
+    if (editingCategoryId !== null) {
+      await PW.apiFetch("/api/categories/" + editingCategoryId, {
+        method: "PUT",
+        body
+      });
+      PW.saveCategoryIcon(editingCategoryId, icon);
+    } else {
+      const created = await PW.apiFetch("/api/categories", {
+        method: "POST",
+        body
+      });
+      PW.saveCategoryIcon(created.id, icon);
     }
 
-  } else {
-    categories.push({
-      id: Date.now(),
-      name,
-      type,
-      icon
-    });
+    await loadCategories();
+    updateSummary();
+    filterCategories();
+    closeCategoryModal();
+  } catch (error) {
+    // e.g. "A category with this name already exists."
+    alert(error.message);
+  } finally {
+    saveCategoryBtn.disabled = false;
   }
-
-  saveCategories();
-  updateSummary();
-  filterCategories();
-  closeCategoryModal();
 });
 
 // Edit Category
-
 function editCategory(id) {
   const category = categories.find(item => item.id === id);
 
-  if (!category) return;
+  if (!category || category.isDefault) return;
 
   editingCategoryId = id;
 
@@ -278,40 +262,30 @@ function editCategory(id) {
   document.getElementById("categoryModalTitle").textContent =
     texts.editTitle;
 
-  document.getElementById("saveCategoryBtn").textContent =
-    texts.update;
+  saveCategoryBtn.textContent = texts.update;
 
   categoryModal.classList.add("show");
 }
 
 // Delete Category
-
-function deleteCategory(id) {
+async function deleteCategory(id) {
   const confirmed = confirm(texts.confirmDelete);
 
   if (!confirmed) return;
 
-  categories = categories.filter(category => category.id !== id);
+  try {
+    await PW.apiFetch("/api/categories/" + id, { method: "DELETE" });
 
-  saveCategories();
-  updateSummary();
-  filterCategories();
-}
-
-// Escape HTML
-
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, character => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[character]);
+    await loadCategories();
+    updateSummary();
+    filterCategories();
+  } catch (error) {
+    // e.g. "Cannot delete a category that is being used by transactions or budgets."
+    alert(error.message);
+  }
 }
 
 // Event Delegation
-
 categoriesGrid.addEventListener("click", event => {
   const editButton = event.target.closest(".edit-category");
   const deleteButton = event.target.closest(".delete-category");
@@ -326,7 +300,6 @@ categoriesGrid.addEventListener("click", event => {
 });
 
 // Sidebar
-
 const sidebarToggle = document.getElementById("sidebarToggle");
 const sidebar = document.getElementById("sidebar");
 
@@ -337,8 +310,15 @@ if (sidebarToggle && sidebar) {
 }
 
 // Initialize
-saveCategories();
-updateSummary();
-displayCategories();
-categoryFilter.addEventListener("change", filterCategories);
-lucide.createIcons();
+async function init() {
+  try {
+    await loadCategories();
+  } catch (error) {
+    alert(texts.loadError + " " + error.message);
+  }
+  updateSummary();
+  displayCategories();
+  categoryFilter.addEventListener("change", filterCategories);
+  lucide.createIcons();
+}
+init();

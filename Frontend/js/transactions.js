@@ -1,52 +1,3 @@
-// Initial Data
-const defaultTransactions = [
-  {
-    id: 1,
-    description: "Monthly Salary",
-    category: "Salary",
-    type: "income",
-    amount: 15000,
-    date: "2026-10-28",
-    note: "October salary"
-  },
-  {
-    id: 2,
-    description: "Grocery Shopping",
-    category: "Food",
-    type: "expense",
-    amount: 1200,
-    date: "2026-10-27",
-    note: "Weekly groceries"
-  },
-  {
-    id: 3,
-    description: "Online Shopping",
-    category: "Shopping",
-    type: "expense",
-    amount: 850,
-    date: "2026-10-25",
-    note: "Clothes and accessories"
-  },
-  {
-    id: 4,
-    description: "Freelance Project",
-    category: "Freelance",
-    type: "income",
-    amount: 3500,
-    date: "2026-10-23",
-    note: "Website development"
-  },
-  {
-    id: 5,
-    description: "Transportation",
-    category: "Transportation",
-    type: "expense",
-    amount: 300,
-    date: "2026-10-20",
-    note: "Transportation expenses"
-  }
-];
-
 // Localization
 const currentLanguage = localStorage.getItem("language") || "English";
 const isArabic = currentLanguage === "Arabic";
@@ -55,27 +6,33 @@ const transactionTexts = {
     noNotes: "No additional notes",
     income: "Income",
     expense: "Expense",
+    transfer: "Transfer",
     edit: "Edit transaction",
     delete: "Delete transaction",
     addTitle: "Add Transaction",
     save: "Save Transaction",
     editTitle: "Edit Transaction",
     update: "Update Transaction",
+    selectCategory: "Select Category",
     invalidDetails: "Please enter valid transaction details.",
-    confirmDelete: "Are you sure you want to delete this transaction?"
+    confirmDelete: "Are you sure you want to delete this transaction?",
+    loadError: "Could not load your transactions."
   },
   Arabic: {
     noNotes: "لا توجد ملاحظات إضافية",
     income: "دخل",
     expense: "مصروف",
+    transfer: "تحويل",
     edit: "تعديل المعاملة",
     delete: "حذف المعاملة",
     addTitle: "إضافة معاملة",
     save: "حفظ المعاملة",
     editTitle: "تعديل المعاملة",
     update: "تحديث المعاملة",
+    selectCategory: "اختر التصنيف",
     invalidDetails: "من فضلك أدخل بيانات معاملة صحيحة.",
-    confirmDelete: "هل أنت متأكد أنك تريد حذف هذه المعاملة؟"
+    confirmDelete: "هل أنت متأكد أنك تريد حذف هذه المعاملة؟",
+    loadError: "تعذر تحميل المعاملات."
   }
 };
 
@@ -102,10 +59,9 @@ function displayCategory(category) {
   return categoryTranslations[category] || category;
 }
 
-// Load Transactions
-let transactions =
-  JSON.parse(localStorage.getItem("pennywiseTransactions")) ||
-  defaultTransactions;
+// Data (loaded from the API)
+let transactions = [];
+let categories = [];
 
 // DOM Elements
 const tableBody = document.getElementById("transactionsTableBody");
@@ -120,34 +76,95 @@ const cancelModalBtn = document.getElementById("cancelModalBtn");
 const searchInput = document.getElementById("searchInput");
 const typeFilter = document.getElementById("typeFilter");
 const categoryFilter = document.getElementById("categoryFilter");
+const typeSelect = document.getElementById("transactionType");
+const categorySelect = document.getElementById("transactionCategory");
+const saveBtn = document.getElementById("saveTransactionBtn");
 const sidebar = document.getElementById("sidebar");
 const sidebarToggle = document.getElementById("sidebarToggle");
 let editingId = null;
 
-// Save to Local Storage
-function saveTransactions() {
-  localStorage.setItem(
-    "pennywiseTransactions",
-    JSON.stringify(transactions)
-  );
-}
+// The backend has no "note" field (only Description), so the note box is hidden
+const noteInput = document.getElementById("transactionNote");
+if (noteInput && noteInput.parentElement) noteInput.parentElement.hidden = true;
 
 // Format Currency
 function formatCurrency(amount) {
-  return new Intl.NumberFormat("en-EG", {
-    style: "currency",
-    currency: "EGP",
-    minimumFractionDigits: 2
-  }).format(amount);
+  return PW.formatCurrency(amount);
 }
 
-// Format Date
+// Format Date (input is always YYYY-MM-DD)
 function formatDate(date) {
   return new Date(date + "T00:00:00").toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
     year: "numeric"
   });
+}
+
+// Map an API transaction to the shape the UI uses
+function normalizeTransaction(item) {
+  return {
+    id: item.id,
+    description: item.description || "",
+    category: item.categoryName || "—",
+    categoryId: item.categoryId,
+    type: PW.typeKey(item.type),
+    amount: Number(item.amount),
+    date: String(item.transactionDate).slice(0, 10),
+    note: item.accountName || ""
+  };
+}
+
+// ---- API ----
+async function loadTransactions() {
+  // The API caps pageSize at 100, so read page by page
+  const all = [];
+  for (let page = 1; page <= 50; page++) {
+    const rows = await PW.apiFetch(
+      "/api/transactions?pageNumber=" + page + "&pageSize=100"
+    );
+    all.push(...rows);
+    if (rows.length < 100) break;
+  }
+  transactions = all.map(normalizeTransaction);
+}
+
+async function loadCategories() {
+  categories = await PW.apiFetch("/api/categories");
+  fillCategoryFilter();
+  fillCategorySelect();
+}
+
+function fillCategoryFilter() {
+  const names = [...new Set(categories.map(item => item.name))];
+  const allOption = categoryFilter.querySelector('option[value="all"]');
+  categoryFilter.innerHTML = "";
+  if (allOption) categoryFilter.appendChild(allOption);
+  names.forEach(name => {
+    const option = document.createElement("option");
+    option.value = name;
+    option.textContent = displayCategory(name);
+    categoryFilter.appendChild(option);
+  });
+}
+
+// Category list depends on the selected type (income / expense)
+function fillCategorySelect(selectedId = "") {
+  const wanted = typeSelect.value === "income" ? "Income" : "Expense";
+  categorySelect.innerHTML = "";
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = transactionText("selectCategory");
+  categorySelect.appendChild(placeholder);
+  categories
+    .filter(item => PW.catTypeName(item.type) === wanted)
+    .forEach(item => {
+      const option = document.createElement("option");
+      option.value = item.id;
+      option.textContent = displayCategory(item.name);
+      categorySelect.appendChild(option);
+    });
+  categorySelect.value = selectedId ? String(selectedId) : "";
 }
 
 // Update Summary
@@ -181,24 +198,33 @@ function displayTransactions(data) {
   data.forEach(transaction => {
     const row = document.createElement("tr");
     const amountClass =
-      transaction.type === "income"
-        ? "income-amount"
-        : "expense-amount";
+      transaction.type === "income" ? "income-amount" : "expense-amount";
     const amountSign =
-      transaction.type === "income" ? "+" : "-";
+      transaction.type === "income" ? "+" : transaction.type === "expense" ? "-" : "";
     const translatedType = transactionText(transaction.type);
+    // Transfers cannot change category, so they are not editable here
+    const editButton = transaction.type === "transfer" ? "" : `
+          <button
+            class="action-btn edit-btn"
+            data-action="edit"
+            data-id="${transaction.id}"
+            aria-label="${transactionText("edit")}"
+            title="${transactionText("edit")}"
+          >
+            <i data-lucide="pencil"></i>
+          </button>`;
     row.innerHTML = `
       <td>
         <span class="transaction-description">
-          ${escapeHTML(transaction.description)}
+          ${PW.escapeHTML(transaction.description)}
         </span>
         <span class="transaction-note">
-          ${escapeHTML(transaction.note || transactionText("noNotes"))}
+          ${PW.escapeHTML(transaction.note || transactionText("noNotes"))}
         </span>
       </td>
       <td>
         <span class="category-badge">
-          ${escapeHTML(displayCategory(transaction.category))}
+          ${PW.escapeHTML(displayCategory(transaction.category))}
         </span>
       </td>
       <td>
@@ -212,15 +238,7 @@ function displayTransactions(data) {
       </td>
       <td>
         <div class="action-buttons">
-          <button
-            class="action-btn edit-btn"
-            data-action="edit"
-            data-id="${transaction.id}"
-            aria-label="${transactionText("edit")}"
-            title="${transactionText("edit")}"
-          >
-            <i data-lucide="pencil"></i>
-          </button>
+          ${editButton}
           <button
             class="action-btn delete-btn"
             data-action="delete"
@@ -236,20 +254,6 @@ function displayTransactions(data) {
     tableBody.appendChild(row);
   });
   lucide.createIcons();
-}
-
-// Prevent HTML Injection in Text
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, function (character) {
-    const characters = {
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#039;"
-    };
-    return characters[character];
-  });
 }
 
 // Search and Filter
@@ -283,10 +287,11 @@ function openModal() {
 function closeModal() {
   modal.classList.remove("active");
   transactionForm.reset();
+  typeSelect.disabled = false;
+  fillCategorySelect();
   editingId = null;
   modalTitle.textContent = transactionText("addTitle");
-  document.getElementById("saveTransactionBtn").textContent =
-    transactionText("save");
+  saveBtn.textContent = transactionText("save");
   modalMessage.textContent = "";
 }
 
@@ -294,10 +299,16 @@ function closeModal() {
 openModalBtn.addEventListener("click", function () {
   editingId = null;
   transactionForm.reset();
+  typeSelect.disabled = false;
+  fillCategorySelect();
   modalTitle.textContent = transactionText("addTitle");
-  document.getElementById("saveTransactionBtn").textContent =
-    transactionText("save");
+  saveBtn.textContent = transactionText("save");
   openModal();
+});
+
+// Changing the type reloads the matching categories
+typeSelect.addEventListener("change", function () {
+  fillCategorySelect();
 });
 
 // Close Buttons
@@ -316,23 +327,19 @@ if (urlParams.get("add") === "true") {
 }
 
 // Add / Edit Transaction
-transactionForm.addEventListener("submit", function (event) {
+transactionForm.addEventListener("submit", async function (event) {
   event.preventDefault();
   const description =
     document.getElementById("description").value.trim();
   const amount =
     Number(document.getElementById("amount").value);
-  const type =
-    document.getElementById("transactionType").value;
-  const category =
-    document.getElementById("transactionCategory").value;
+  const type = typeSelect.value;
+  const categoryId = Number(categorySelect.value);
   const date =
     document.getElementById("transactionDate").value;
-  const note =
-    document.getElementById("transactionNote").value.trim();
   if (
     !description ||
-    !category ||
+    !categoryId ||
     !date ||
     !Number.isFinite(amount) ||
     amount <= 0
@@ -340,35 +347,43 @@ transactionForm.addEventListener("submit", function (event) {
     modalMessage.textContent = transactionText("invalidDetails");
     return;
   }
-  const transactionData = {
-    description,
-    amount,
-    type,
-    category,
-    date,
-    note
-  };
-  if (editingId !== null) {
-    transactions = transactions.map(transaction => {
-      if (transaction.id === editingId) {
-        return {
-          ...transaction,
-          ...transactionData
-        };
-      }
-      return transaction;
-    });
-  } else {
-    const newTransaction = {
-      id: Date.now(),
-      ...transactionData
-    };
-    transactions.unshift(newTransaction);
+
+  saveBtn.disabled = true;
+  try {
+    if (editingId !== null) {
+      // The API only allows changing category, amount, date and description
+      await PW.apiFetch("/api/transactions/" + editingId, {
+        method: "PUT",
+        body: {
+          categoryId,
+          amount,
+          transactionDate: date + "T00:00:00",
+          description
+        }
+      });
+    } else {
+      const accountId = await PW.getDefaultAccountId();
+      await PW.apiFetch("/api/transactions", {
+        method: "POST",
+        body: {
+          accountId,
+          categoryId,
+          type: PW.TYPE_IDS[type],
+          amount,
+          transactionDate: date + "T00:00:00",
+          description
+        }
+      });
+    }
+    await loadTransactions();
+    updateSummary();
+    filterTransactions();
+    closeModal();
+  } catch (error) {
+    modalMessage.textContent = error.message;
+  } finally {
+    saveBtn.disabled = false;
   }
-  saveTransactions();
-  updateSummary();
-  filterTransactions();
-  closeModal();
 });
 
 // Edit / Delete
@@ -390,34 +405,29 @@ function editTransaction(id) {
   const transaction = transactions.find(item => item.id === id);
   if (!transaction) return;
   editingId = id;
-  document.getElementById("description").value =
-    transaction.description;
-  document.getElementById("amount").value =
-    transaction.amount;
-  document.getElementById("transactionType").value =
-    transaction.type;
-  document.getElementById("transactionCategory").value =
-    transaction.category;
-  document.getElementById("transactionDate").value =
-    transaction.date;
-  document.getElementById("transactionNote").value =
-    transaction.note || "";
+  document.getElementById("description").value = transaction.description;
+  document.getElementById("amount").value = transaction.amount;
+  typeSelect.value = transaction.type;
+  typeSelect.disabled = true; // type cannot be changed after creation
+  fillCategorySelect(transaction.categoryId);
+  document.getElementById("transactionDate").value = transaction.date;
   modalTitle.textContent = transactionText("editTitle");
-  document.getElementById("saveTransactionBtn").textContent =
-    transactionText("update");
+  saveBtn.textContent = transactionText("update");
   openModal();
 }
 
 // Delete Transaction
-function deleteTransaction(id) {
+async function deleteTransaction(id) {
   const confirmed = confirm(transactionText("confirmDelete"));
   if (!confirmed) return;
-  transactions = transactions.filter(transaction => {
-    return transaction.id !== id;
-  });
-  saveTransactions();
-  updateSummary();
-  filterTransactions();
+  try {
+    await PW.apiFetch("/api/transactions/" + id, { method: "DELETE" });
+    await loadTransactions();
+    updateSummary();
+    filterTransactions();
+  } catch (error) {
+    alert(error.message);
+  }
 }
 
 // Search Events
@@ -433,7 +443,15 @@ if (sidebar && sidebarToggle) {
 }
 
 // Initial Render
-saveTransactions();
-updateSummary();
-filterTransactions();
-lucide.createIcons();
+async function init() {
+  try {
+    await Promise.all([loadCategories(), loadTransactions()]);
+  } catch (error) {
+    emptyState.hidden = false;
+    alert(transactionText("loadError") + " " + error.message);
+  }
+  updateSummary();
+  filterTransactions();
+  lucide.createIcons();
+}
+init();

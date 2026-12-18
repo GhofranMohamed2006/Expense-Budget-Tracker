@@ -201,51 +201,6 @@
             </label>
           </div>
         </section>
-        <!-- Security -->
-        <section class="settings-section">
-          <div class="settings-section-heading">
-            <div class="section-icon">
-              <i data-lucide="shield-check"></i>
-            </div>
-            <div>
-              <h2 data-i18n="security">Security</h2>
-              <p data-i18n="securityDescription">Keep your account secure.</p>
-            </div>
-          </div>
-          <div class="settings-fields">
-            <div class="form-group">
-              <label for="currentPassword" data-i18n="currentPassword">Current Password</label>
-              <input
-                type="password"
-                id="currentPassword"
-                placeholder="Enter current password"
-                data-i18n-placeholder="currentPasswordPlaceholder"
-              >
-            </div>
-            <div class="form-group">
-              <label for="newPassword" data-i18n="newPassword">New Password</label>
-              <input
-                type="password"
-                id="newPassword"
-                placeholder="Enter new password"
-                data-i18n-placeholder="newPasswordPlaceholder"
-              >
-            </div>
-            <div class="form-group">
-              <label for="confirmPassword" data-i18n="confirmPassword">Confirm New Password</label>
-              <input
-                type="password"
-                id="confirmPassword"
-                placeholder="Confirm new password"
-                data-i18n-placeholder="confirmPasswordPlaceholder"
-              >
-            </div>
-          </div>
-          <p class="security-note">
-            <i data-lucide="info"></i>
-            <span data-i18n="securityNote">Password changes will be connected to the authentication backend.</span>
-          </p>
-        </section>
         <div class="settings-actions">
           <button type="reset" class="btn-reset" data-i18n="reset">
             Reset
@@ -260,6 +215,7 @@
     </section>
   </main>
 </div>
+<script src="../js/api.js"></script>
 <script src="../js/translations.js"></script>
 <script src="../js/settings.js"></script>
 </body>

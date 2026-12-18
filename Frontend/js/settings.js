@@ -9,10 +9,7 @@ const theme = document.getElementById("theme");
 const budgetNotifications = document.getElementById("budgetNotifications");
 const transactionNotifications = document.getElementById("transactionNotifications");
 const reportNotifications = document.getElementById("reportNotifications");
-const currentPassword = document.getElementById("currentPassword");
-const newPassword = document.getElementById("newPassword");
-const confirmPassword = document.getElementById("confirmPassword");
-const API_URL = "https://localhost:51342/api/settings";
+const API_URL = PW.API_BASE + "/api/settings";
 
 // Show Message
 function showMessage(message, type) {
@@ -67,31 +64,6 @@ async function loadSettings() {
 // Save Settings to Backend
 settingsForm.addEventListener("submit", async function(event) {
   event.preventDefault();
-  // Validate Password Fields
-  if (
-    currentPassword.value ||
-    newPassword.value ||
-    confirmPassword.value
-  ) {
-    if (
-      !currentPassword.value ||
-      !newPassword.value ||
-      !confirmPassword.value
-    ) {
-      showMessage("Please complete all password fields.", "error");
-      return;
-    }
-    if (newPassword.value !== confirmPassword.value) {
-      showMessage("New passwords do not match.", "error");
-      return;
-    }
-    if (newPassword.value.length < 8) {
-      showMessage("Password must be at least 8 characters.", "error");
-      return;
-    }
-    showMessage("Password changes are not implemented yet.", "error");
-    return;
-  }
   const token = localStorage.getItem("token");
   if (!token) {
     showMessage("Please login first.", "error");
@@ -137,9 +109,6 @@ settingsForm.addEventListener("submit", async function(event) {
 // Reload the saved settings from Backend
 settingsForm.addEventListener("reset", function(event) {
   event.preventDefault();
-  currentPassword.value = "";
-  newPassword.value = "";
-  confirmPassword.value = "";
   loadSettings();
   showMessage("Settings restored.", "success");
 });

@@ -228,7 +228,7 @@ function applyLanguage(language) {
     }
   });
   document.querySelectorAll("[data-i18n-placeholder]").forEach(element => {
-    const key = element.dataset.i18nPlaceholder
+    const key = element.dataset.i18nPlaceholder;
     if (dictionary[key]) {
       element.placeholder = dictionary[key];
     }

@@ -1,4 +1,27 @@
-// Login Form
+// ===============================
+// Login & Register (connected to /api/auth)
+// Requires api.js to be loaded first.
+// ===============================
+
+function saveSession(data) {
+  localStorage.setItem("token", data.token);
+  localStorage.setItem("user", JSON.stringify({
+    userId: data.userId,
+    fullName: data.fullName,
+    email: data.email
+  }));
+}
+
+function showMessage(element, text, isError) {
+  element.textContent = text;
+  element.style.color = isError ? "#ff7777" : "#6FB8E6";
+}
+
+// Already logged in? Skip the auth pages.
+if (PW.getToken()) {
+  window.location.replace("dashboard.html");
+}
+
 // Login Form
 const loginForm = document.getElementById("loginForm");
 
@@ -9,69 +32,78 @@ if (loginForm) {
     const email = document.getElementById("loginEmail").value.trim();
     const password = document.getElementById("loginPassword").value;
     const message = document.getElementById("loginMessage");
+    const submitButton = loginForm.querySelector("button[type='submit']");
 
     if (!email || !password) {
-      message.textContent = "Please fill in all fields.";
-      message.style.color = "#ff7777";
+      showMessage(message, "Please fill in all fields.", true);
       return;
     }
 
+    if (submitButton) submitButton.disabled = true;
+
     try {
-      const response = await fetch("https://localhost:51342/api/auth/login", {
+      const data = await PW.apiFetch("/api/auth/login", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ email, password })
+        body: { email, password }
       });
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Invalid email or password.");
-      }
-
-      // Save authentication data
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("user", JSON.stringify({
-        userId: data.userId,
-        fullName: data.fullName,
-        email: data.email
-      }));
-
-      message.textContent = "Login successful!";
-      message.style.color = "#6FB8E6";
-
+      saveSession(data);
+      showMessage(message, "Login successful!", false);
       window.location.href = "dashboard.html";
-
     } catch (error) {
-      message.textContent = error.message;
-      message.style.color = "#ff7777";
+      showMessage(message, error.message || "Invalid email or password.", true);
+    } finally {
+      if (submitButton) submitButton.disabled = false;
     }
   });
 }
 
 // Register Form
 const registerForm = document.getElementById("registerForm");
+
 if (registerForm) {
-  registerForm.addEventListener("submit", function (event) {
+  registerForm.addEventListener("submit", async function (event) {
     event.preventDefault();
-    const name = document.getElementById("registerName").value.trim();
+
+    const fullName = document.getElementById("registerName").value.trim();
     const email = document.getElementById("registerEmail").value.trim();
     const password = document.getElementById("registerPassword").value;
     const confirmPassword = document.getElementById("confirmPassword").value;
     const message = document.getElementById("registerMessage");
+    const submitButton = registerForm.querySelector("button[type='submit']");
+
+    if (fullName.length < 2) {
+      showMessage(message, "Please enter your full name.", true);
+      return;
+    }
+
     if (password.length < 8) {
-      message.textContent = "Password must be at least 8 characters.";
-      message.style.color = "#ff7777";
+      showMessage(message, "Password must be at least 8 characters.", true);
       return;
     }
+
     if (password !== confirmPassword) {
-      message.textContent = "Passwords do not match.";
-      message.style.color = "#ff7777";
+      showMessage(message, "Passwords do not match.", true);
       return;
     }
-    message.textContent = "Registration form is ready for backend integration.";
-    message.style.color = "#6FB8E6";
+
+    if (submitButton) submitButton.disabled = true;
+
+    try {
+      // The API returns a token on register, so the user is logged in immediately
+      const data = await PW.apiFetch("/api/auth/register", {
+        method: "POST",
+        body: { fullName, email, password }
+      });
+
+      saveSession(data);
+      showMessage(message, "Account created successfully!", false);
+      window.location.href = "dashboard.html";
+    } catch (error) {
+      // 409 = email already registered, 400 = password rules (shown as returned by the API)
+      showMessage(message, error.message, true);
+    } finally {
+      if (submitButton) submitButton.disabled = false;
+    }
   });
 }
