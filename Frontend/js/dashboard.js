@@ -131,6 +131,57 @@ async function loadRecentTransactions() {
   });
 }
 
+// ---- Budget Overview ----
+async function loadBudgetOverview() {
+  const container = document.getElementById("budgetOverviewList");
+  if (!container) return;
+
+  const month = new Date().getMonth() + 1;
+  const year = new Date().getFullYear();
+
+  const budgets = await PW.apiFetch(
+    `/api/budgetsapi?month=${month}&year=${year}`
+  );
+
+  // Exclude the overall budget
+  const categoryBudgets = budgets.filter(budget => budget.categoryId !== null);
+
+  if (categoryBudgets.length === 0) {
+    container.innerHTML = `
+      <p class="empty-state">
+        ${isArabic ? "لا توجد ميزانيات لهذا الشهر بعد" : "No budgets for this month yet"}
+      </p>
+    `;
+    return;
+  }
+
+  container.innerHTML = "";
+
+  categoryBudgets.forEach(budget => {
+    const spent = Number(budget.spentAmount) || 0;
+    const limit = Number(budget.amount) || 0;
+
+    const percentage = limit > 0
+      ? Math.min((spent / limit) * 100, 100)
+      : 0;
+
+    const item = document.createElement("div");
+    item.className = "budget-item";
+
+    item.innerHTML = `
+      <div class="budget-info">
+        <span>${PW.escapeHTML(displayCategoryName(budget.categoryName || "Other"))}</span>
+        <span>${PW.formatCurrency(spent)} / ${PW.formatCurrency(limit)}</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" style="width: ${percentage}%"></div>
+      </div>
+    `;
+
+    container.appendChild(item);
+  });
+}
+
 // ---- Charts ----
 let spendingChart = null;
 let categoryChart = null;
@@ -253,10 +304,17 @@ if (chartPeriodSelect) {
 // ---- Initialize ----
 async function init() {
   try {
-    await Promise.all([loadCards(), loadRecentTransactions(), loadCharts()]);
+    await Promise.all([
+      loadCards(),
+      loadRecentTransactions(),
+      loadCharts(),
+      loadBudgetOverview()
+    ]);
   } catch (error) {
     alert(chartLanguage.loadError + " " + error.message);
   }
+
   lucide.createIcons();
 }
+
 init();
