@@ -408,3 +408,60 @@
 .category-card-actions .delete-category:hover {
   background: rgba(255, 133, 133, 0.2);
 }
+
+/* ============================= */
+/* RTL Fixes - Categories Page   */
+/* ============================= */
+
+html[dir="rtl"] .category-summary-icon {
+  right: auto;
+  left: 21px;
+}
+
+html[dir="rtl"] .category-summary-card p,
+html[dir="rtl"] .category-summary-card h2 {
+  text-align: right;
+}
+
+html[dir="rtl"] .category-card {
+  text-align: right;
+}
+
+html[dir="rtl"] .category-card-top {
+  flex-direction: row;
+}
+
+html[dir="rtl"] .category-card-actions {
+  flex-direction: row;
+}
+
+html[dir="rtl"] .category-card h3 {
+  overflow-wrap: anywhere;
+}
+
+html[dir="rtl"] .categories-toolbar {
+  direction: rtl;
+}
+
+html[dir="rtl"] .categories-toolbar select {
+  direction: rtl;
+}
+
+html[dir="rtl"] .category-modal {
+  direction: rtl;
+  text-align: right;
+}
+
+html[dir="rtl"] .category-modal .modal-actions {
+  justify-content: flex-start;
+}
+
+html[dir="rtl"] .category-modal-header {
+  direction: rtl;
+}
+
+html[dir="rtl"] .category-modal .form-group input,
+html[dir="rtl"] .category-modal .form-group select {
+  text-align: right;
+  direction: rtl;
+}

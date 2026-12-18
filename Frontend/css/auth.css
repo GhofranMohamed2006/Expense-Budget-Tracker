@@ -324,3 +324,66 @@ input {
     font-size: 32px;
   }
 }
+
+/* RTL Fixes - Login & Register */
+
+html[dir="rtl"] body {
+  direction: rtl;
+}
+
+html[dir="rtl"] .auth-visual,
+html[dir="rtl"] .auth-form-wrapper {
+  text-align: right;
+}
+
+html[dir="rtl"] .logo {
+  flex-direction: row;
+}
+
+html[dir="rtl"] .visual-content h1 {
+  direction: rtl;
+}
+
+html[dir="rtl"] .visual-content h1 span {
+  text-align: right;
+}
+
+html[dir="rtl"] .visual-content p {
+  text-align: right;
+}
+
+html[dir="rtl"] .back-home {
+  direction: rtl;
+}
+
+html[dir="rtl"] .form-group label {
+  text-align: right;
+}
+
+html[dir="rtl"] .form-group input {
+  direction: rtl;
+  text-align: right;
+}
+
+html[dir="rtl"] .form-group input[type="email"],
+html[dir="rtl"] .form-group input[type="password"] {
+  direction: ltr;
+  text-align: left;
+}
+
+html[dir="rtl"] .form-options {
+  flex-direction: row;
+}
+
+html[dir="rtl"] .remember-me,
+html[dir="rtl"] .terms-checkbox {
+  flex-direction: row;
+}
+
+html[dir="rtl"] .auth-switch {
+  direction: rtl;
+}
+
+html[dir="rtl"] .form-message {
+  direction: rtl;
+}

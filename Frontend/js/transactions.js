@@ -1,5 +1,4 @@
 // Initial Data
-
 const defaultTransactions = [
   {
     id: 1,
@@ -48,14 +47,67 @@ const defaultTransactions = [
   }
 ];
 
-// Load Transactions
+// Localization
+const currentLanguage = localStorage.getItem("language") || "English";
+const isArabic = currentLanguage === "Arabic";
+const transactionTexts = {
+  English: {
+    noNotes: "No additional notes",
+    income: "Income",
+    expense: "Expense",
+    edit: "Edit transaction",
+    delete: "Delete transaction",
+    addTitle: "Add Transaction",
+    save: "Save Transaction",
+    editTitle: "Edit Transaction",
+    update: "Update Transaction",
+    invalidDetails: "Please enter valid transaction details.",
+    confirmDelete: "Are you sure you want to delete this transaction?"
+  },
+  Arabic: {
+    noNotes: "لا توجد ملاحظات إضافية",
+    income: "دخل",
+    expense: "مصروف",
+    edit: "تعديل المعاملة",
+    delete: "حذف المعاملة",
+    addTitle: "إضافة معاملة",
+    save: "حفظ المعاملة",
+    editTitle: "تعديل المعاملة",
+    update: "تحديث المعاملة",
+    invalidDetails: "من فضلك أدخل بيانات معاملة صحيحة.",
+    confirmDelete: "هل أنت متأكد أنك تريد حذف هذه المعاملة؟"
+  }
+};
 
+const categoryTranslations = {
+  Salary: "الراتب",
+  Freelance: "عمل حر",
+  Food: "طعام",
+  Shopping: "تسوق",
+  Transportation: "مواصلات",
+  Entertainment: "ترفيه",
+  Health: "صحة",
+  Education: "تعليم",
+  Bills: "فواتير",
+  Rent: "إيجار",
+  Other: "أخرى"
+};
+function transactionText(key) {
+  return transactionTexts[currentLanguage]?.[key] ||
+    transactionTexts.English[key] ||
+    key;
+}
+function displayCategory(category) {
+  if (!isArabic) return category;
+  return categoryTranslations[category] || category;
+}
+
+// Load Transactions
 let transactions =
   JSON.parse(localStorage.getItem("pennywiseTransactions")) ||
   defaultTransactions;
 
 // DOM Elements
-
 const tableBody = document.getElementById("transactionsTableBody");
 const emptyState = document.getElementById("emptyState");
 const modal = document.getElementById("transactionModal");
@@ -73,7 +125,6 @@ const sidebarToggle = document.getElementById("sidebarToggle");
 let editingId = null;
 
 // Save to Local Storage
-
 function saveTransactions() {
   localStorage.setItem(
     "pennywiseTransactions",
@@ -82,7 +133,6 @@ function saveTransactions() {
 }
 
 // Format Currency
-
 function formatCurrency(amount) {
   return new Intl.NumberFormat("en-EG", {
     style: "currency",
@@ -92,7 +142,6 @@ function formatCurrency(amount) {
 }
 
 // Format Date
-
 function formatDate(date) {
   return new Date(date + "T00:00:00").toLocaleDateString("en-US", {
     month: "short",
@@ -102,7 +151,6 @@ function formatDate(date) {
 }
 
 // Update Summary
-
 function updateSummary() {
   const totalIncome = transactions
     .filter(transaction => transaction.type === "income")
@@ -122,7 +170,6 @@ function updateSummary() {
 }
 
 // Display Transactions
-
 function displayTransactions(data) {
   tableBody.innerHTML = "";
   if (data.length === 0) {
@@ -135,27 +182,28 @@ function displayTransactions(data) {
     const row = document.createElement("tr");
     const amountClass =
       transaction.type === "income"
-      ? "income-amount"
-      : "expense-amount";
+        ? "income-amount"
+        : "expense-amount";
     const amountSign =
       transaction.type === "income" ? "+" : "-";
+    const translatedType = transactionText(transaction.type);
     row.innerHTML = `
       <td>
         <span class="transaction-description">
           ${escapeHTML(transaction.description)}
         </span>
         <span class="transaction-note">
-          ${escapeHTML(transaction.note || "No additional notes")}
+          ${escapeHTML(transaction.note || transactionText("noNotes"))}
         </span>
       </td>
       <td>
         <span class="category-badge">
-          ${escapeHTML(transaction.category)}
+          ${escapeHTML(displayCategory(transaction.category))}
         </span>
       </td>
       <td>
         <span class="type-badge type-${transaction.type}">
-          ${transaction.type}
+          ${translatedType}
         </span>
       </td>
       <td>${formatDate(transaction.date)}</td>
@@ -168,7 +216,8 @@ function displayTransactions(data) {
             class="action-btn edit-btn"
             data-action="edit"
             data-id="${transaction.id}"
-            aria-label="Edit transaction"
+            aria-label="${transactionText("edit")}"
+            title="${transactionText("edit")}"
           >
             <i data-lucide="pencil"></i>
           </button>
@@ -176,20 +225,20 @@ function displayTransactions(data) {
             class="action-btn delete-btn"
             data-action="delete"
             data-id="${transaction.id}"
-            aria-label="Delete transaction"
+            aria-label="${transactionText("delete")}"
+            title="${transactionText("delete")}"
           >
             <i data-lucide="trash-2"></i>
           </button>
         </div>
       </td>
-      `;
+    `;
     tableBody.appendChild(row);
   });
   lucide.createIcons();
 }
 
 // Prevent HTML Injection in Text
-
 function escapeHTML(value) {
   return String(value).replace(/[&<>"']/g, function (character) {
     const characters = {
@@ -204,58 +253,54 @@ function escapeHTML(value) {
 }
 
 // Search and Filter
-
 function filterTransactions() {
   const searchValue = searchInput.value.toLowerCase().trim();
   const selectedType = typeFilter.value;
   const selectedCategory = categoryFilter.value;
   const filteredTransactions = transactions.filter(transaction => {
-  const matchesSearch =
-    transaction.description.toLowerCase().includes(searchValue) ||
-    transaction.category.toLowerCase().includes(searchValue);
-  const matchesType =
-    selectedType === "all" ||
-    transaction.type === selectedType;
-  const matchesCategory =
-    selectedCategory === "all" ||
-    transaction.category === selectedCategory;
-  return matchesSearch && matchesType && matchesCategory;
+    const matchesSearch =
+      transaction.description.toLowerCase().includes(searchValue) ||
+      transaction.category.toLowerCase().includes(searchValue) ||
+      displayCategory(transaction.category).toLowerCase().includes(searchValue);
+    const matchesType =
+      selectedType === "all" ||
+      transaction.type === selectedType;
+    const matchesCategory =
+      selectedCategory === "all" ||
+      transaction.category === selectedCategory;
+    return matchesSearch && matchesType && matchesCategory;
   });
   displayTransactions(filteredTransactions);
 }
 
 // Open Modal
-
 function openModal() {
   modal.classList.add("active");
   modalMessage.textContent = "";
 }
 
 // Close Modal
-
 function closeModal() {
   modal.classList.remove("active");
   transactionForm.reset();
   editingId = null;
-  modalTitle.textContent = "Add Transaction";
+  modalTitle.textContent = transactionText("addTitle");
   document.getElementById("saveTransactionBtn").textContent =
-    "Save Transaction";
+    transactionText("save");
   modalMessage.textContent = "";
 }
 
 // Add Button
-
 openModalBtn.addEventListener("click", function () {
   editingId = null;
   transactionForm.reset();
-  modalTitle.textContent = "Add Transaction";
+  modalTitle.textContent = transactionText("addTitle");
   document.getElementById("saveTransactionBtn").textContent =
-    "Save Transaction";
+    transactionText("save");
   openModal();
 });
 
 // Close Buttons
-
 closeModalBtn.addEventListener("click", closeModal);
 cancelModalBtn.addEventListener("click", closeModal);
 modal.addEventListener("click", function (event) {
@@ -266,13 +311,11 @@ modal.addEventListener("click", function (event) {
 
 // Open Add Transaction Modal from Dashboard
 const urlParams = new URLSearchParams(window.location.search);
-
 if (urlParams.get("add") === "true") {
   openModal();
 }
 
 // Add / Edit Transaction
-
 transactionForm.addEventListener("submit", function (event) {
   event.preventDefault();
   const description =
@@ -287,8 +330,14 @@ transactionForm.addEventListener("submit", function (event) {
     document.getElementById("transactionDate").value;
   const note =
     document.getElementById("transactionNote").value.trim();
-  if (!description || !category || !date || !Number.isFinite(amount) || amount <= 0) {
-    modalMessage.textContent = "Please enter valid transaction details.";
+  if (
+    !description ||
+    !category ||
+    !date ||
+    !Number.isFinite(amount) ||
+    amount <= 0
+  ) {
+    modalMessage.textContent = transactionText("invalidDetails");
     return;
   }
   const transactionData = {
@@ -301,14 +350,14 @@ transactionForm.addEventListener("submit", function (event) {
   };
   if (editingId !== null) {
     transactions = transactions.map(transaction => {
-    if (transaction.id === editingId) {
-      return {
-        ...transaction,
-        ...transactionData
-      };
-    }
-    return transaction;
-  });
+      if (transaction.id === editingId) {
+        return {
+          ...transaction,
+          ...transactionData
+        };
+      }
+      return transaction;
+    });
   } else {
     const newTransaction = {
       id: Date.now(),
@@ -323,7 +372,6 @@ transactionForm.addEventListener("submit", function (event) {
 });
 
 // Edit / Delete
-
 tableBody.addEventListener("click", function (event) {
   const button = event.target.closest("button[data-action]");
   if (!button) return;
@@ -338,7 +386,6 @@ tableBody.addEventListener("click", function (event) {
 });
 
 // Edit Transaction
-
 function editTransaction(id) {
   const transaction = transactions.find(item => item.id === id);
   if (!transaction) return;
@@ -355,18 +402,15 @@ function editTransaction(id) {
     transaction.date;
   document.getElementById("transactionNote").value =
     transaction.note || "";
-  modalTitle.textContent = "Edit Transaction";
+  modalTitle.textContent = transactionText("editTitle");
   document.getElementById("saveTransactionBtn").textContent =
-    "Update Transaction";
+    transactionText("update");
   openModal();
 }
 
 // Delete Transaction
-
 function deleteTransaction(id) {
-  const confirmed = confirm(
-    "Are you sure you want to delete this transaction?"
-  );
+  const confirmed = confirm(transactionText("confirmDelete"));
   if (!confirmed) return;
   transactions = transactions.filter(transaction => {
     return transaction.id !== id;
@@ -377,13 +421,11 @@ function deleteTransaction(id) {
 }
 
 // Search Events
-
 searchInput.addEventListener("input", filterTransactions);
 typeFilter.addEventListener("change", filterTransactions);
 categoryFilter.addEventListener("change", filterTransactions);
 
 // Sidebar
-
 if (sidebar && sidebarToggle) {
   sidebarToggle.addEventListener("click", function () {
     sidebar.classList.toggle("open");
@@ -391,7 +433,6 @@ if (sidebar && sidebarToggle) {
 }
 
 // Initial Render
-
 saveTransactions();
 updateSummary();
 filterTransactions();

@@ -4,98 +4,172 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pennywise | Login</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="../css/auth.css">
 </head>
+
 <body>
   <main class="auth-page">
+
     <div class="auth-visual">
       <a href="../index.html" class="logo">
         <span class="logo-icon">✦</span>
         <span class="logo-text">Pennywise</span>
       </a>
+
       <div class="visual-content">
-        <span class="section-subtitle">
+        <span class="section-subtitle" data-i18n="YOUR FINANCIAL JOURNEY">
           YOUR FINANCIAL JOURNEY
         </span>
+
         <h1>
-          Welcome Back to
-          <span>Your Financial Universe.</span>
+          <span data-i18n="Welcome Back to">Welcome Back to</span>
+          <span data-i18n="Your Financial Universe.">Your Financial Universe.</span>
         </h1>
-        <p>
+
+        <p data-i18n="Take control of your money, track your progress and keep moving toward your financial goals.">
           Take control of your money, track your progress
           and keep moving toward your financial goals.
         </p>
+
         <div class="visual-decoration">
           <span>✦</span>
           <span>✧</span>
           <span>✦</span>
         </div>
       </div>
-      <p class="visual-footer">
+
+      <p class="visual-footer" data-i18n="Your money deserves a masterpiece.">
         Your money deserves a masterpiece.
       </p>
     </div>
+
     <div class="auth-form-container">
       <div class="auth-form-wrapper">
-        <a href="../index.html" class="back-home">
+
+        <a href="../index.html" class="back-home" data-i18n="Back to Home">
           ← Back to Home
         </a>
+
         <div class="form-heading">
-          <span class="section-subtitle">
+          <span class="section-subtitle" data-i18n="WELCOME BACK">
             WELCOME BACK
           </span>
-          <h2>Log In</h2>
-          <p>
+
+          <h2 data-i18n="Log In">Log In</h2>
+
+          <p data-i18n="Enter your details to access your account.">
             Enter your details to access your account.
           </p>
         </div>
+
         <form id="loginForm">
+
           <div class="form-group">
-            <label for="loginEmail">
+            <label for="loginEmail" data-i18n="Email Address">
               Email Address
             </label>
+
             <input
               type="email"
               id="loginEmail"
               placeholder="name@example.com"
+              data-i18n-placeholder="name@example.com"
               required
             >
           </div>
+
           <div class="form-group">
-            <label for="loginPassword">
+            <label for="loginPassword" data-i18n="Password">
               Password
             </label>
+
             <input
               type="password"
               id="loginPassword"
               placeholder="Enter your password"
+              data-i18n-placeholder="Enter your password"
               required
             >
           </div>
+
           <div class="form-options">
             <label class="remember-me">
               <input type="checkbox" id="rememberMe">
-              <span>Remember me</span>
+              <span data-i18n="Remember me">Remember me</span>
             </label>
-            <a href="#" class="forgot-password">
+
+            <a href="#" class="forgot-password" data-i18n="Forgot Password?">
               Forgot Password?
             </a>
           </div>
-          <button type="submit" class="auth-btn">
+
+          <button type="submit" class="auth-btn" data-i18n="Log In">
             Log In
           </button>
+
           <p class="form-message" id="loginMessage"></p>
         </form>
+
         <p class="auth-switch">
-          Don't have an account?
-          <a href="register.html">Sign Up</a>
+          <span data-i18n="Don't have an account?">Don't have an account?</span>
+          <a href="register.html" data-i18n="Sign Up">Sign Up</a>
         </p>
+
       </div>
     </div>
+
   </main>
+
+  <script src="../js/translations.js"></script>
+
+  <script>
+    Object.assign(translations.English, {
+      "YOUR FINANCIAL JOURNEY": "YOUR FINANCIAL JOURNEY",
+      "Welcome Back to": "Welcome Back to",
+      "Your Financial Universe.": "Your Financial Universe.",
+      "Take control of your money, track your progress and keep moving toward your financial goals.": "Take control of your money, track your progress and keep moving toward your financial goals.",
+      "Your money deserves a masterpiece.": "Your money deserves a masterpiece.",
+      "Back to Home": "← Back to Home",
+      "WELCOME BACK": "WELCOME BACK",
+      "Log In": "Log In",
+      "Enter your details to access your account.": "Enter your details to access your account.",
+      "Email Address": "Email Address",
+      "Password": "Password",
+      "name@example.com": "name@example.com",
+      "Enter your password": "Enter your password",
+      "Remember me": "Remember me",
+      "Forgot Password?": "Forgot Password?",
+      "Don't have an account?": "Don't have an account?",
+      "Sign Up": "Sign Up"
+    });
+
+    Object.assign(translations.Arabic, {
+      "YOUR FINANCIAL JOURNEY": "رحلتك المالية",
+      "Welcome Back to": "مرحبًا بعودتك إلى",
+      "Your Financial Universe.": "عالمك المالي.",
+      "Take control of your money, track your progress and keep moving toward your financial goals.": "تحكّم في أموالك، وتابع تقدمك، واستمر في تحقيق أهدافك المالية.",
+      "Your money deserves a masterpiece.": "أموالك تستحق أن تُدار بإبداع.",
+      "Back to Home": "← العودة للرئيسية",
+      "WELCOME BACK": "مرحبًا بعودتك",
+      "Log In": "تسجيل الدخول",
+      "Enter your details to access your account.": "أدخل بياناتك للوصول إلى حسابك.",
+      "Email Address": "البريد الإلكتروني",
+      "Password": "كلمة المرور",
+      "name@example.com": "name@example.com",
+      "Enter your password": "أدخل كلمة المرور",
+      "Remember me": "تذكرني",
+      "Forgot Password?": "هل نسيت كلمة المرور؟",
+      "Don't have an account?": "ليس لديك حساب؟",
+      "Sign Up": "إنشاء حساب"
+    });
+    const savedLanguage = localStorage.getItem("language") || "English";
+    applyLanguage(savedLanguage);
+  </script>
   <script src="../js/auth.js"></script>
 </body>
 </html>

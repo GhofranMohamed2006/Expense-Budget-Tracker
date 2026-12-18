@@ -329,3 +329,62 @@
     gap: 8px;
   }
 }
+
+/* RTL Fixes - Reports Page */
+
+html[dir="rtl"] .report-card-icon {
+  right: auto;
+  left: 21px;
+}
+
+html[dir="rtl"] .report-card p,
+html[dir="rtl"] .report-card h2 {
+  text-align: right;
+}
+
+html[dir="rtl"] .report-toolbar,
+html[dir="rtl"] .section-heading {
+  direction: rtl;
+}
+
+html[dir="rtl"] .report-toolbar select {
+  direction: rtl;
+  text-align: right;
+}
+
+html[dir="rtl"] .report-chart-card,
+html[dir="rtl"] .breakdown-card {
+  direction: rtl;
+  text-align: right;
+}
+
+html[dir="rtl"] .insight-card {
+  flex-direction: row;
+  text-align: right;
+}
+
+html[dir="rtl"] .insight-card > div:last-child {
+  flex: 1;
+  min-width: 0;
+}
+
+html[dir="rtl"] .breakdown-header,
+html[dir="rtl"] .breakdown-row {
+  direction: rtl;
+  text-align: right;
+}
+
+html[dir="rtl"] .breakdown-category {
+  flex-direction: row;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+html[dir="rtl"] .breakdown-amount,
+html[dir="rtl"] .breakdown-percentage {
+  text-align: right;
+}
+
+html[dir="rtl"] .report-toolbar .btn {
+  flex-direction: row;
+}

@@ -477,3 +477,44 @@
 .budget-actions .delete-budget:hover {
   background: rgba(255, 133, 133, 0.2);
 }
+
+/* Fix Summary Cards in RTL */
+html[dir="rtl"] .summary-icon {
+  right: auto;
+  left: 21px;
+}
+
+html[dir="rtl"] .budget-summary-card p,
+html[dir="rtl"] .budget-summary-card h2 {
+  text-align: right;
+}
+
+/* Fix Budget Cards content overflow */
+.budget-card .budget-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.budget-card .budget-icon {
+  flex-shrink: 0;
+}
+
+.budget-card .budget-info > div:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.budget-actions {
+  flex-shrink: 0;
+}
+
+/* Keep card content responsive */
+.budget-card {
+  min-width: 0;
+}
+
+.budget-amounts > *,
+.budget-footer > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

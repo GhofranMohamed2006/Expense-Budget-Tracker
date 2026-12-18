@@ -21,56 +21,56 @@
         <span class="logo-text">Pennywise</span>
       </a>
       <div class="sidebar-menu">
-        <span class="menu-label">MENU</span>
+        <span class="menu-label" data-i18n="menu">MENU</span>
         <a href="dashboard.html" class="sidebar-link">
           <i data-lucide="layout-dashboard"></i>
-          <span>Dashboard</span>
+          <span data-i18n="dashboard">Dashboard</span>
         </a>
         <a href="transactions.html" class="sidebar-link active">
           <i data-lucide="arrow-left-right"></i>
-          <span>Transactions</span>
+          <span data-i18n="transactions">Transactions</span>
         </a>
         <a href="budgets.html" class="sidebar-link">
           <i data-lucide="wallet"></i>
-          <span>Budgets</span>
+          <span data-i18n="budgets">Budgets</span>
         </a>
         <a href="categories.html" class="sidebar-link">
           <i data-lucide="shapes"></i>
-          <span>Categories</span>
+          <span data-i18n="categories">Categories</span>
         </a>
         <a href="reports.html" class="sidebar-link">
           <i data-lucide="chart-no-axes-combined"></i>
-          <span>Reports</span>
+          <span data-i18n="reports">Reports</span>
         </a>
-        <span class="menu-label settings-label">PREFERENCES</span>
+        <span class="menu-label settings-label" data-i18n="preferences">PREFERENCES</span>
         <a href="settings.html" class="sidebar-link">
           <i data-lucide="settings"></i>
-          <span>Settings</span>
+          <span data-i18n="settings">Settings</span>
         </a>
       </div>
       <div class="sidebar-bottom">
         <div class="sidebar-tip">
           <span>✦</span>
-          <h4>Smart Money Tip</h4>
-          <p>Small savings today can build a better tomorrow.</p>
+          <h4 data-i18n="smartMoneyTip">Smart Money Tip</h4>
+          <p data-i18n="smartMoneyTipText">Small savings today can build a better tomorrow.</p>
         </div>
         <a href="login.html" class="sidebar-link logout-link">
           <i data-lucide="log-out"></i>
-          <span>Log Out</span>
+          <span data-i18n="logout">Log Out</span>
         </a>
       </div>
     </aside>
     <main class="main-content">
       <header class="topbar">
-        <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+        <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar" data-i18n-aria-label="toggleSidebar">
           <i data-lucide="menu"></i>
         </button>
         <div class="welcome-text">
-          <h2>Transactions</h2>
-          <p>Manage and track all your financial activities.</p>
+          <h2 data-i18n="transactions">Transactions</h2>
+          <p data-i18n="transactionsHeaderText">Manage and track all your financial activities.</p>
         </div>
         <div class="topbar-actions">
-          <button class="icon-button" aria-label="Notifications">
+          <button class="icon-button" aria-label="Notifications" data-i18n-aria-label="notifications">
             <i data-lucide="bell"></i>
             <span class="notification-dot"></span>
           </button>
@@ -78,7 +78,7 @@
             <div class="user-avatar">GM</div>
             <div class="user-info">
               <h4>Ghofran Mohamed</h4>
-              <p>Personal Account</p>
+              <p data-i18n="personalAccount">Personal Account</p>
             </div>
           </div>
         </div>
@@ -86,55 +86,55 @@
       <div class="dashboard-content">
         <div class="page-heading">
           <div>
-            <span class="section-subtitle">FINANCIAL ACTIVITY</span>
-            <h1>All Transactions</h1>
-            <p>Keep every income and expense organized.</p>
+            <span class="section-subtitle" data-i18n="financialActivity">FINANCIAL ACTIVITY</span>
+            <h1 data-i18n="allTransactions">All Transactions</h1>
+            <p data-i18n="transactionsDescription">Keep every income and expense organized.</p>
           </div>
           <button class="add-transaction-btn" id="openModalBtn">
             <i data-lucide="plus"></i>
-            Add Transaction
+            <span data-i18n="addTransaction">Add Transaction</span>
           </button>
         </div>
         <section class="transaction-summary">
           <article class="summary-card">
             <div class="card-top">
-              <span>Total Income</span>
+              <span data-i18n="totalIncome">Total Income</span>
               <span class="card-icon income-icon">
                 <i data-lucide="trending-up"></i>
               </span>
             </div>
             <h2 id="incomeTotal">EGP 0.00</h2>
-            <p class="card-note positive">Total money received</p>
+            <p class="card-note positive" data-i18n="totalMoneyReceived">Total money received</p>
           </article>
           <article class="summary-card">
             <div class="card-top">
-              <span>Total Expenses</span>
+              <span data-i18n="totalExpenses">Total Expenses</span>
               <span class="card-icon expense-icon">
                 <i data-lucide="trending-down"></i>
               </span>
             </div>
             <h2 id="expenseTotal">EGP 0.00</h2>
-            <p class="card-note negative">Total money spent</p>
+            <p class="card-note negative" data-i18n="totalMoneySpent">Total money spent</p>
           </article>
           <article class="summary-card">
             <div class="card-top">
-              <span>Net Balance</span>
+              <span data-i18n="netBalance">Net Balance</span>
               <span class="card-icon budget-icon">
                 <i data-lucide="wallet"></i>
               </span>
             </div>
             <h2 id="netBalance">EGP 0.00</h2>
-            <p class="card-note">Income minus expenses</p>
+            <p class="card-note" data-i18n="incomeMinusExpenses">Income minus expenses</p>
           </article>
           <article class="summary-card">
             <div class="card-top">
-              <span>Transactions</span>
+              <span data-i18n="transactions">Transactions</span>
               <span class="card-icon">
                 <i data-lucide="receipt"></i>
               </span>
             </div>
             <h2 id="transactionCount">0</h2>
-            <p class="card-note">Total recorded activities</p>
+            <p class="card-note" data-i18n="totalRecordedActivities">Total recorded activities</p>
           </article>
         </section>
         <section class="dashboard-card transactions-management">
@@ -144,17 +144,17 @@
               <input
                 type="search"
                 id="searchInput"
-                placeholder="Search transactions..."
+                placeholder="Search transactions..." data-i18n-placeholder="searchTransactions"
               >
             </div>
             <div class="filter-controls">
               <select id="typeFilter">
-                <option value="all">All Types</option>
-                <option value="income">Income</option>
-                <option value="expense">Expense</option>
+                <option value="all" data-i18n="allTypes">All Types</option>
+                <option value="income" data-i18n="income">Income</option>
+                <option value="expense" data-i18n="expense">Expense</option>
               </select>
               <select id="categoryFilter">
-                <option value="all">All Categories</option>
+                <option value="all" data-i18n="allCategories">All Categories</option>
                 <option value="Salary">Salary</option>
                 <option value="Freelance">Freelance</option>
                 <option value="Food">Food</option>
@@ -169,12 +169,12 @@
             <table class="transactions-table">
               <thead>
                 <tr>
-                  <th>Description</th>
-                  <th>Category</th>
-                  <th>Type</th>
-                  <th>Date</th>
-                  <th>Amount</th>
-                  <th>Actions</th>
+                  <th data-i18n="description">Description</th>
+                  <th data-i18n="category">Category</th>
+                  <th data-i18n="type">Type</th>
+                  <th data-i18n="date">Date</th>
+                  <th data-i18n="amount">Amount</th>
+                  <th data-i18n="actions">Actions</th>
                 </tr>
               </thead>
               <tbody id="transactionsTableBody">
@@ -183,8 +183,8 @@
             </table>
             <div class="empty-state" id="emptyState" hidden>
               <i data-lucide="receipt"></i>
-              <h3>No Transactions Found</h3>
-              <p>Try changing your filters or add a new transaction.</p>
+              <h3 data-i18n="noTransactionsFound">No Transactions Found</h3>
+              <p data-i18n="emptyTransactionsHint">Try changing your filters or add a new transaction.</p>
             </div>
           </div>
         </section>
@@ -195,26 +195,26 @@
     <div class="transaction-modal">
       <div class="modal-header">
         <div>
-          <span class="section-subtitle">YOUR FINANCES</span>
-          <h2 id="modalTitle">Add Transaction</h2>
+          <span class="section-subtitle" data-i18n="yourFinances">YOUR FINANCES</span>
+          <h2 id="modalTitle" data-i18n="addTransaction">Add Transaction</h2>
         </div>
-        <button class="close-modal" id="closeModalBtn" aria-label="Close modal">
+        <button class="close-modal" id="closeModalBtn" aria-label="Close modal" data-i18n-aria-label="closeModal">
           <i data-lucide="x"></i>
         </button>
       </div>
       <form id="transactionForm">
         <div class="form-group">
-          <label for="description">Description</label>
+          <label for="description" data-i18n="description">Description</label>
           <input
             type="text"
             id="description"
-            placeholder="e.g. Grocery Shopping"
+            placeholder="e.g. Grocery Shopping" data-i18n-placeholder="descriptionPlaceholder"
             required
           >
         </div>
         <div class="form-row">
           <div class="form-group">
-            <label for="amount">Amount (EGP)</label>
+            <label for="amount" data-i18n="amountEGP">Amount (EGP)</label>
             <input
               type="number"
               id="amount"
@@ -225,18 +225,18 @@
             >
           </div>
           <div class="form-group">
-            <label for="transactionType">Type</label>
+            <label for="transactionType" data-i18n="type">Type</label>
             <select id="transactionType" required>
-              <option value="expense">Expense</option>
-              <option value="income">Income</option>
+              <option value="expense" data-i18n="expense">Expense</option>
+              <option value="income" data-i18n="income">Income</option>
             </select>
           </div>
         </div>
         <div class="form-row">
           <div class="form-group">
-            <label for="transactionCategory">Category</label>
+            <label for="transactionCategory" data-i18n="category">Category</label>
             <select id="transactionCategory" required>
-              <option value="">Select Category</option>
+              <option value="" data-i18n="selectCategory">Select Category</option>
               <option value="Salary">Salary</option>
               <option value="Freelance">Freelance</option>
               <option value="Food">Food</option>
@@ -247,7 +247,7 @@
             </select>
           </div>
           <div class="form-group">
-            <label for="transactionDate">Date</label>
+            <label for="transactionDate" data-i18n="date">Date</label>
             <input
               type="date"
               id="transactionDate"
@@ -256,25 +256,85 @@
           </div>
         </div>
         <div class="form-group">
-          <label for="transactionNote">Note (Optional)</label>
+          <label for="transactionNote" data-i18n="noteOptional">Note (Optional)</label>
           <textarea
             id="transactionNote"
             rows="3"
-            placeholder="Add more details..."
+            placeholder="Add more details..." data-i18n-placeholder="addMoreDetails"
           ></textarea>
         </div>
         <p class="modal-message" id="modalMessage"></p>
         <div class="modal-actions">
           <button type="button" class="cancel-btn" id="cancelModalBtn">
-            Cancel
+            <span data-i18n="cancel">Cancel</span>
           </button>
           <button type="submit" class="save-btn" id="saveTransactionBtn">
-            Save Transaction
+            <span data-i18n="saveTransaction">Save Transaction</span>
           </button>
         </div>
       </form>
     </div>
   </div>
+  <script src="../js/translations.js"></script>
+  <script>
+    // Add translations used by the Transactions page.
+    Object.assign(translations.English, {
+      menu: "MENU", dashboard: "Dashboard", transactions: "Transactions",
+      budgets: "Budgets", categories: "Categories", reports: "Reports",
+      preferences: "PREFERENCES", settings: "Settings",
+      smartMoneyTip: "Smart Money Tip",
+      smartMoneyTipText: "Small savings today can build a better tomorrow.",
+      logout: "Log Out", toggleSidebar: "Toggle sidebar",
+      transactionsHeaderText: "Manage and track all your financial activities.",
+      notifications: "Notifications", personalAccount: "Personal Account",
+      financialActivity: "FINANCIAL ACTIVITY", allTransactions: "All Transactions",
+      transactionsDescription: "Keep every income and expense organized.",
+      addTransaction: "Add Transaction", totalIncome: "Total Income",
+      totalMoneyReceived: "Total money received", totalExpenses: "Total Expenses",
+      totalMoneySpent: "Total money spent", netBalance: "Net Balance",
+      incomeMinusExpenses: "Income minus expenses", totalRecordedActivities: "Total recorded activities",
+      searchTransactions: "Search transactions...", allTypes: "All Types",
+      income: "Income", expense: "Expense", allCategories: "All Categories",
+      description: "Description", category: "Category", type: "Type", date: "Date",
+      amount: "Amount", actions: "Actions", noTransactionsFound: "No Transactions Found",
+      emptyTransactionsHint: "Try changing your filters or add a new transaction.",
+      yourFinances: "YOUR FINANCES", closeModal: "Close modal",
+      descriptionPlaceholder: "e.g. Grocery Shopping", amountEGP: "Amount (EGP)",
+      selectCategory: "Select Category", noteOptional: "Note (Optional)",
+      addMoreDetails: "Add more details...", cancel: "Cancel",
+      saveTransaction: "Save Transaction"
+    });
+
+    Object.assign(translations.Arabic, {
+      menu: "القائمة", dashboard: "لوحة التحكم", transactions: "المعاملات",
+      budgets: "الميزانيات", categories: "الفئات", reports: "التقارير",
+      preferences: "التفضيلات", settings: "الإعدادات",
+      smartMoneyTip: "نصيحة مالية ذكية",
+      smartMoneyTipText: "الادخار البسيط اليوم يمكن أن يصنع مستقبلًا أفضل.",
+      logout: "تسجيل الخروج", toggleSidebar: "فتح أو إغلاق القائمة",
+      transactionsHeaderText: "تابع وأدر جميع أنشطتك المالية.",
+      notifications: "الإشعارات", personalAccount: "الحساب الشخصي",
+      financialActivity: "النشاط المالي", allTransactions: "كل المعاملات",
+      transactionsDescription: "نظّم كل عمليات الدخل والمصروفات.",
+      addTransaction: "إضافة معاملة", totalIncome: "إجمالي الدخل",
+      totalMoneyReceived: "إجمالي الأموال المستلمة", totalExpenses: "إجمالي المصروفات",
+      totalMoneySpent: "إجمالي الأموال المنفقة", netBalance: "صافي الرصيد",
+      incomeMinusExpenses: "الدخل ناقص المصروفات", totalRecordedActivities: "إجمالي العمليات المسجلة",
+      searchTransactions: "ابحث في المعاملات...", allTypes: "كل الأنواع",
+      income: "دخل", expense: "مصروف", allCategories: "كل الفئات",
+      description: "الوصف", category: "الفئة", type: "النوع", date: "التاريخ",
+      amount: "المبلغ", actions: "الإجراءات", noTransactionsFound: "لم يتم العثور على معاملات",
+      emptyTransactionsHint: "جرّب تغيير عوامل التصفية أو أضف معاملة جديدة.",
+      yourFinances: "أموالك", closeModal: "إغلاق النافذة",
+      descriptionPlaceholder: "مثال: مشتريات البقالة", amountEGP: "المبلغ (جنيه)",
+      selectCategory: "اختر الفئة", noteOptional: "ملاحظة (اختياري)",
+      addMoreDetails: "أضف تفاصيل أخرى...", cancel: "إلغاء",
+      saveTransaction: "حفظ المعاملة"
+    });
+
+    const savedLanguage = localStorage.getItem("language") || "English";
+    applyLanguage(savedLanguage);
+  </script>
   <script src="../js/transactions.js"></script>
 </body>
 </html>

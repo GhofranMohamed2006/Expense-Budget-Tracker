@@ -14,59 +14,68 @@
 </head>
 <body>
 <div class="dashboard-layout">
+  <!-- Sidebar -->
   <aside class="sidebar" id="sidebar">
-      <a href="../index.html" class="logo">
-        <span class="logo-icon">✦</span>
-        <span class="logo-text">Pennywise</span>
+    <a href="../index.html" class="logo">
+      <span class="logo-icon">✦</span>
+      <span class="logo-text">Pennywise</span>
+    </a>
+    <div class="sidebar-menu">
+      <span class="menu-label" data-i18n="menu">MENU</span>
+      <a href="dashboard.html" class="sidebar-link">
+        <i data-lucide="layout-dashboard"></i>
+        <span data-i18n="dashboard">Dashboard</span>
       </a>
-      <div class="sidebar-menu">
-        <span class="menu-label">MENU</span>
-        <a href="dashboard.html" class="sidebar-link">
-          <i data-lucide="layout-dashboard"></i>
-          <span>Dashboard</span>
-        </a>
-        <a href="transactions.html" class="sidebar-link">
-          <i data-lucide="arrow-left-right"></i>
-          <span>Transactions</span>
-        </a>
-        <a href="budgets.html" class="sidebar-link active">
-          <i data-lucide="wallet"></i>
-          <span>Budgets</span>
-        </a>
-        <a href="categories.html" class="sidebar-link">
-          <i data-lucide="shapes"></i>
-          <span>Categories</span>
-        </a>
-        <a href="reports.html" class="sidebar-link">
-          <i data-lucide="chart-no-axes-combined"></i>
-          <span>Reports</span>
-        </a>
-        <span class="menu-label settings-label">PREFERENCES</span>
-        <a href="settings.html" class="sidebar-link">
-          <i data-lucide="settings"></i>
-          <span>Settings</span>
-        </a>
+      <a href="transactions.html" class="sidebar-link">
+        <i data-lucide="arrow-left-right"></i>
+        <span data-i18n="transactions">Transactions</span>
+      </a>
+      <a href="budgets.html" class="sidebar-link active">
+        <i data-lucide="wallet"></i>
+        <span data-i18n="budgets">Budgets</span>
+      </a>
+      <a href="categories.html" class="sidebar-link">
+        <i data-lucide="shapes"></i>
+        <span data-i18n="categories">Categories</span>
+      </a>
+      <a href="reports.html" class="sidebar-link">
+        <i data-lucide="chart-no-axes-combined"></i>
+        <span data-i18n="reports">Reports</span>
+      </a>
+      <span class="menu-label settings-label" data-i18n="preferences">
+        PREFERENCES
+      </span>
+      <a href="settings.html" class="sidebar-link">
+        <i data-lucide="settings"></i>
+        <span data-i18n="settings">Settings</span>
+      </a>
+    </div>
+    <div class="sidebar-bottom">
+      <div class="sidebar-tip">
+        <span>✦</span>
+        <h4 data-i18n="smartTip">Smart Money Tip</h4>
+        <p data-i18n="tipText">
+          Small savings today can build a better tomorrow.
+        </p>
       </div>
-      <div class="sidebar-bottom">
-        <div class="sidebar-tip">
-          <span>✦</span>
-          <h4>Smart Money Tip</h4>
-          <p>Small savings today can build a better tomorrow.</p>
-        </div>
-        <a href="login.html" class="sidebar-link logout-link">
-          <i data-lucide="log-out"></i>
-          <span>Log Out</span>
-        </a>
-      </div>
-    </aside>
+      <a href="login.html" class="sidebar-link logout-link">
+        <i data-lucide="log-out"></i>
+        <span data-i18n="logout">Log Out</span>
+      </a>
+    </div>
+  </aside>
+  <!-- Main Content -->
   <main class="main-content">
     <header class="topbar">
-      <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+      <button class="sidebar-toggle" id="sidebarToggle"
+        aria-label="Toggle sidebar">
         <i data-lucide="menu"></i>
       </button>
       <div class="welcome-text">
-        <h2>Budgets</h2>
-        <p>Manage your spending limits and financial goals.</p>
+        <h2 data-i18n="budgets">Budgets</h2>
+        <p data-i18n="topSubtitle">
+          Manage your spending limits and financial goals.
+        </p>
       </div>
       <div class="topbar-actions">
         <button class="icon-button" aria-label="Notifications">
@@ -77,87 +86,114 @@
           <div class="user-avatar">GM</div>
           <div class="user-info">
             <h4>Ghofran Mohamed</h4>
-            <p>Personal Account</p>
+            <p data-i18n="personalAccount">Personal Account</p>
           </div>
         </div>
       </div>
     </header>
+
     <section class="dashboard-content budgets-page">
-    <div class="page-heading">
-      <div>
-        <span class="section-subtitle">FINANCIAL PLANNING</span>
-        <h1>My Budgets</h1>
-        <p>Stay in control of your spending, one budget at a time.</p>
-      </div>
-      <button class="btn btn-primary" id="openBudgetModal">
-        <i data-lucide="plus"></i>
-        Create Budget
-      </button>
-    </div>
-    <div class="budget-summary">
-      <div class="budget-summary-card">
-        <div class="summary-icon">
-          <i data-lucide="wallet"></i>
-        </div>
-        <p>Total Budget</p>
-        <h2 id="totalBudget">EGP 0.00</h2>
-      </div>
-      <div class="budget-summary-card">
-        <div class="summary-icon">
-          <i data-lucide="credit-card"></i>
-        </div>
-        <p>Total Spent</p>
-        <h2 id="totalSpent">EGP 0.00</h2>
-      </div>
-      <div class="budget-summary-card">
-        <div class="summary-icon">
-          <i data-lucide="piggy-bank"></i>
-        </div>
-        <p>Remaining</p>
-        <h2 id="totalRemaining">EGP 0.00</h2>
-      </div>
-      <div class="budget-summary-card">
-        <div class="summary-icon">
-          <i data-lucide="layers"></i>
-        </div>
-        <p>Active Budgets</p>
-        <h2 id="budgetCount">0</h2>
-      </div>
-    </div>
-    <section class="budget-section">
-      <div class="section-heading">
+      <!-- Page Heading -->
+      <div class="page-heading">
         <div>
-          <h2>Budget Overview</h2>
-          <p>Track how much you spend in each category.</p>
+          <span class="section-subtitle" data-i18n="financialPlanning">
+            FINANCIAL PLANNING
+          </span>
+          <h1 data-i18n="myBudgets">My Budgets</h1>
+          <p data-i18n="pageSubtitle">
+            Stay in control of your spending, one budget at a time.
+          </p>
         </div>
-        <select id="budgetFilter" class="budget-filter">
-          <option value="all">All Budgets</option>
-          <option value="safe">On Track</option>
-          <option value="warning">Near Limit</option>
-          <option value="over">Over Budget</option>
-        </select>
-      </div>
-      <div class="budget-grid" id="budgetGrid">
-        <!-- Budget cards will be added by JavaScript -->
-      </div>
-      <div class="empty-state" id="budgetEmptyState" hidden>
-        <i data-lucide="wallet"></i>
-        <h3>No budgets found</h3>
-        <p>Create your first budget to start tracking your spending.</p>
-        <button class="btn btn-primary" id="emptyCreateBtn">
-          Create Your First Budget
+        <button class="btn btn-primary" id="openBudgetModal">
+          <i data-lucide="plus"></i>
+          <span data-i18n="createBudget">Create Budget</span>
         </button>
       </div>
+      <!-- Budget Summary -->
+      <div class="budget-summary">
+        <div class="budget-summary-card">
+          <div class="summary-icon">
+            <i data-lucide="wallet"></i>
+          </div>
+          <p data-i18n="totalBudget">Total Budget</p>
+          <h2 id="totalBudget">EGP 0.00</h2>
+        </div>
+        <div class="budget-summary-card">
+          <div class="summary-icon">
+            <i data-lucide="credit-card"></i>
+          </div>
+          <p data-i18n="totalSpent">Total Spent</p>
+          <h2 id="totalSpent">EGP 0.00</h2>
+        </div>
+        <div class="budget-summary-card">
+          <div class="summary-icon">
+            <i data-lucide="piggy-bank"></i>
+          </div>
+          <p data-i18n="remaining">Remaining</p>
+          <h2 id="totalRemaining">EGP 0.00</h2>
+        </div>
+        <div class="budget-summary-card">
+          <div class="summary-icon">
+            <i data-lucide="layers"></i>
+          </div>
+          <p data-i18n="activeBudgets">Active Budgets</p>
+          <h2 id="budgetCount">0</h2>
+        </div>
+      </div>
+      <!-- Budget Overview -->
+      <section class="budget-section">
+        <div class="section-heading">
+          <div>
+            <h2 data-i18n="budgetOverview">Budget Overview</h2>
+            <p data-i18n="overviewSubtitle">
+              Track how much you spend in each category.
+            </p>
+          </div>
+          <select id="budgetFilter" class="budget-filter">
+            <option value="all" data-i18n="allBudgets">
+              All Budgets
+            </option>
+            <option value="safe" data-i18n="onTrack">
+              On Track
+            </option>
+            <option value="warning" data-i18n="nearLimit">
+              Near Limit
+            </option>
+            <option value="over" data-i18n="overBudget">
+              Over Budget
+            </option>
+          </select>
+        </div>
+        <div class="budget-grid" id="budgetGrid">
+          <!-- Budget cards will be added by JavaScript -->
+        </div>
+        <div class="empty-state" id="budgetEmptyState" hidden>
+          <i data-lucide="wallet"></i>
+          <h3 data-i18n="noBudgets">No budgets found</h3>
+          <p data-i18n="emptySubtitle">
+            Create your first budget to start tracking your spending.
+          </p>
+          <button class="btn btn-primary" id="emptyCreateBtn"
+            data-i18n="createFirstBudget">
+            Create Your First Budget
+          </button>
+        </div>
+      </section>
     </section>
-  </section>
-</main>
+  </main>
 </div>
+
+<!-- Create Budget Modal -->
 <div class="modal-overlay" id="budgetModal">
   <div class="budget-modal">
     <div class="modal-header">
       <div>
-        <h2 id="modalTitle">Create New Budget</h2>
-        <p>Set a spending limit for a category.</p>
+        <h2 id="modalTitle" data-i18n="createNewBudget">
+          Create New Budget
+        </h2>
+        <p data-i18n="modalSubtitle">
+          Set a spending limit for a category.
+        </p>
       </div>
       <button class="close-modal" id="closeBudgetModal" type="button">
         <i data-lucide="x"></i>
@@ -165,53 +201,71 @@
     </div>
     <form id="budgetForm">
       <div class="form-group">
-        <label for="budgetName">Budget Name</label>
+        <label for="budgetName" data-i18n="budgetName">
+          Budget Name
+        </label>
         <input
           type="text"
           id="budgetName"
           placeholder="e.g. Monthly Food Budget"
+          data-i18n-placeholder="budgetNamePlaceholder"
           required
           maxlength="50"
         >
       </div>
       <div class="form-group">
-        <label for="budgetCategory">Category</label>
+        <label for="budgetCategory" data-i18n="category">
+          Category
+        </label>
         <select id="budgetCategory" required>
-          <option value="">Select a category</option>
-          <option value="Food">Food</option>
-          <option value="Shopping">Shopping</option>
-          <option value="Transportation">Transportation</option>
-          <option value="Entertainment">Entertainment</option>
-          <option value="Bills">Bills</option>
-          <option value="Health">Health</option>
-          <option value="Education">Education</option>
-          <option value="Other">Other</option>
+          <option value="" data-i18n="selectCategory">
+            Select a category
+          </option>
+          <option value="Food" data-i18n="food">Food</option>
+          <option value="Shopping" data-i18n="shopping">Shopping</option>
+          <option value="Transportation" data-i18n="transportation">
+            Transportation
+          </option>
+          <option value="Entertainment" data-i18n="entertainment">
+            Entertainment
+          </option>
+          <option value="Bills" data-i18n="bills">Bills</option>
+          <option value="Health" data-i18n="health">Health</option>
+          <option value="Education" data-i18n="education">Education</option>
+          <option value="Other" data-i18n="other">Other</option>
         </select>
       </div>
       <div class="form-group">
-        <label for="budgetLimit">Budget Limit (EGP)</label>
+        <label for="budgetLimit" data-i18n="budgetLimit">
+          Budget Limit (EGP)
+        </label>
         <input
           type="number"
           id="budgetLimit"
           placeholder="Enter budget amount"
+          data-i18n-placeholder="budgetAmountPlaceholder"
           min="0.01"
           step="0.01"
           required
         >
       </div>
       <div class="form-group">
-        <label for="budgetPeriod">Budget Period</label>
+        <label for="budgetPeriod" data-i18n="budgetPeriod">
+          Budget Period
+        </label>
         <select id="budgetPeriod" required>
-          <option value="Monthly">Monthly</option>
-          <option value="Weekly">Weekly</option>
-          <option value="Yearly">Yearly</option>
+          <option value="Monthly" data-i18n="monthly">Monthly</option>
+          <option value="Weekly" data-i18n="weekly">Weekly</option>
+          <option value="Yearly" data-i18n="yearly">Yearly</option>
         </select>
       </div>
       <div class="modal-actions">
-        <button type="button" class="btn btn-secondary" id="cancelBudgetModal">
+        <button type="button" class="btn btn-secondary"
+          id="cancelBudgetModal" data-i18n="cancel">
           Cancel
         </button>
-        <button type="submit" class="btn btn-primary" id="saveBudgetBtn">
+        <button type="submit" class="btn btn-primary"
+          id="saveBudgetBtn" data-i18n="saveBudget">
           Save Budget
         </button>
       </div>
@@ -219,6 +273,121 @@
   </div>
 </div>
 <script src="https://unpkg.com/lucide@latest"></script>
+<script src="../js/translations.js"></script>
+<script>
+  if (typeof translations !== "undefined") {
+    Object.assign(translations.English, {
+      menu: "MENU",
+      dashboard: "Dashboard",
+      transactions: "Transactions",
+      budgets: "Budgets",
+      categories: "Categories",
+      reports: "Reports",
+      preferences: "PREFERENCES",
+      settings: "Settings",
+      smartTip: "Smart Money Tip",
+      tipText: "Small savings today can build a better tomorrow.",
+      logout: "Log Out",
+      topSubtitle: "Manage your spending limits and financial goals.",
+      personalAccount: "Personal Account",
+      financialPlanning: "FINANCIAL PLANNING",
+      myBudgets: "My Budgets",
+      pageSubtitle: "Stay in control of your spending, one budget at a time.",
+      createBudget: "Create Budget",
+      totalBudget: "Total Budget",
+      totalSpent: "Total Spent",
+      remaining: "Remaining",
+      activeBudgets: "Active Budgets",
+      budgetOverview: "Budget Overview",
+      overviewSubtitle: "Track how much you spend in each category.",
+      allBudgets: "All Budgets",
+      onTrack: "On Track",
+      nearLimit: "Near Limit",
+      overBudget: "Over Budget",
+      noBudgets: "No budgets found",
+      emptySubtitle: "Create your first budget to start tracking your spending.",
+      createFirstBudget: "Create Your First Budget",
+      createNewBudget: "Create New Budget",
+      modalSubtitle: "Set a spending limit for a category.",
+      budgetName: "Budget Name",
+      budgetNamePlaceholder: "e.g. Monthly Food Budget",
+      category: "Category",
+      selectCategory: "Select a category",
+      food: "Food",
+      shopping: "Shopping",
+      transportation: "Transportation",
+      entertainment: "Entertainment",
+      bills: "Bills",
+      health: "Health",
+      education: "Education",
+      other: "Other",
+      budgetLimit: "Budget Limit (EGP)",
+      budgetAmountPlaceholder: "Enter budget amount",
+      budgetPeriod: "Budget Period",
+      monthly: "Monthly",
+      weekly: "Weekly",
+      yearly: "Yearly",
+      cancel: "Cancel",
+      saveBudget: "Save Budget"
+    });
+    Object.assign(translations.Arabic, {
+      menu: "القائمة",
+      dashboard: "لوحة التحكم",
+      transactions: "المعاملات",
+      budgets: "الميزانيات",
+      categories: "التصنيفات",
+      reports: "التقارير",
+      preferences: "التفضيلات",
+      settings: "الإعدادات",
+      smartTip: "نصيحة مالية",
+      tipText: "الادخار البسيط اليوم قد يصنع مستقبلًا أفضل غدًا.",
+      logout: "تسجيل الخروج",
+      topSubtitle: "أدِر حدود إنفاقك وأهدافك المالية.",
+      personalAccount: "حساب شخصي",
+      financialPlanning: "التخطيط المالي",
+      myBudgets: "ميزانياتي",
+      pageSubtitle: "تحكّم في إنفاقك، ميزانية واحدة في كل مرة.",
+      createBudget: "إنشاء ميزانية",
+      totalBudget: "إجمالي الميزانية",
+      totalSpent: "إجمالي الإنفاق",
+      remaining: "المبلغ المتبقي",
+      activeBudgets: "الميزانيات النشطة",
+      budgetOverview: "نظرة عامة على الميزانيات",
+      overviewSubtitle: "تابع مقدار إنفاقك في كل تصنيف.",
+      allBudgets: "كل الميزانيات",
+      onTrack: "ضمن الحد",
+      nearLimit: "اقترب من الحد",
+      overBudget: "تجاوز الميزانية",
+      noBudgets: "لا توجد ميزانيات",
+      emptySubtitle: "أنشئ أول ميزانية لك لبدء متابعة إنفاقك.",
+      createFirstBudget: "أنشئ أول ميزانية",
+      createNewBudget: "إنشاء ميزانية جديدة",
+      modalSubtitle: "حدد حدًا للإنفاق على تصنيف معين.",
+      budgetName: "اسم الميزانية",
+      budgetNamePlaceholder: "مثال: ميزانية الطعام الشهرية",
+      category: "التصنيف",
+      selectCategory: "اختر تصنيفًا",
+      food: "طعام",
+      shopping: "تسوق",
+      transportation: "مواصلات",
+      entertainment: "ترفيه",
+      bills: "فواتير",
+      health: "صحة",
+      education: "تعليم",
+      other: "أخرى",
+      budgetLimit: "حد الميزانية (جنيه)",
+      budgetAmountPlaceholder: "أدخل مبلغ الميزانية",
+      budgetPeriod: "مدة الميزانية",
+      monthly: "شهري",
+      weekly: "أسبوعي",
+      yearly: "سنوي",
+      cancel: "إلغاء",
+      saveBudget: "حفظ الميزانية"
+    });
+  }
+  const savedLanguage = localStorage.getItem("language") || "English";
+  applyLanguage(savedLanguage);
+</script>
 <script src="../js/budgets.js"></script>
 </body>
 </html>
