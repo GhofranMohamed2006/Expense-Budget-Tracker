@@ -4,6 +4,7 @@ const translations = {
     menu: "MENU",
     dashboard: "Dashboard",
     transactions: "Transactions",
+    accounts: "Accounts",
     budgets: "Budgets",
     categories: "Categories",
     reports: "Reports",
@@ -112,6 +113,7 @@ const translations = {
     menu: "القائمة",
     dashboard: "لوحة التحكم",
     transactions: "المعاملات",
+    accounts: "الحسابات",
     budgets: "الميزانيات",
     categories: "التصنيفات",
     reports: "التقارير",
@@ -228,7 +230,7 @@ function applyLanguage(language) {
     }
   });
   document.querySelectorAll("[data-i18n-placeholder]").forEach(element => {
-    const key = element.dataset.i18nPlaceholder;
+    const key = element.dataset.i18nPlaceholder
     if (dictionary[key]) {
       element.placeholder = dictionary[key];
     }

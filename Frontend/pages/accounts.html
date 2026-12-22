@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pennywise | Accounts</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/theme.css">
+    <link rel="stylesheet" href="../css/accounts.css">
+    <script src="../js/theme.js"></script>
+  </head>
+  <body>
+    <div class="dashboard-layout">
+<aside class="sidebar" id="sidebar">
+  <a href="dashboard.html" class="logo">
+    <span class="logo-icon">✦</span>
+    <span class="logo-text">Pennywise</span>
+  </a>
+  <div class="sidebar-menu">
+    <span class="menu-label" data-i18n="menu">MENU</span>
+    <a href="dashboard.html" class="sidebar-link">
+      <i data-lucide="layout-dashboard"></i>
+      <span data-i18n="dashboard">Dashboard</span>
+    </a>
+    <a href="transactions.html" class="sidebar-link">
+      <i data-lucide="arrow-left-right"></i>
+      <span data-i18n="transactions">Transactions</span>
+    </a>
+    <a href="accounts.html" class="sidebar-link active">
+      <i data-lucide="wallet-cards"></i>
+      <span data-i18n="accounts">Accounts</span>
+    </a>
+    <a href="budgets.html" class="sidebar-link">
+      <i data-lucide="wallet"></i>
+      <span data-i18n="budgets">Budgets</span>
+    </a>
+    <a href="categories.html" class="sidebar-link">
+      <i data-lucide="shapes"></i>
+      <span data-i18n="categories">Categories</span>
+    </a>
+    <a href="reports.html" class="sidebar-link">
+      <i data-lucide="chart-no-axes-combined"></i>
+      <span data-i18n="reports">Reports</span>
+    </a>
+    <span class="menu-label settings-label" data-i18n="preferences">PREFERENCES</span>
+    <a href="settings.html" class="sidebar-link">
+      <i data-lucide="settings"></i>
+      <span data-i18n="settings">Settings</span>
+    </a>
+  </div>
+  <div class="sidebar-bottom">
+    <div class="sidebar-tip">
+      <span>✦</span>
+      <h4 data-i18n="smartMoneyTip">Smart Money Tip</h4>
+      <p data-i18n="smartMoneyTipText">Small savings today can build a better tomorrow.</p>
+    </div>
+    <a href="login.html" class="sidebar-link logout-link">
+      <i data-lucide="log-out"></i>
+      <span data-i18n="logout">Log Out</span>
+    </a>
+  </div>
+</aside>
+<main class="main-content">
+  <header class="topbar">
+    <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+      <i data-lucide="menu"></i>
+    </button>
+    <div class="welcome-text">
+      <h2 data-i18n="accounts">Accounts</h2>
+      <p data-i18n="accountsIntro">Manage your cash, bank and wallet accounts.</p>
+    </div>
+    <div class="topbar-actions">
+      <div class="user-profile">
+        <div class="user-avatar">PW</div>
+        <div class="user-info">
+          <h4 id="profileName">Pennywise</h4>
+          <p data-i18n="personalAccount">Personal Account</p>
+        </div>
+      </div>
+    </div>
+  </header>
+<div class="dashboard-content">
+  <div class="page-heading">
+    <div>
+      <span class="section-subtitle" data-i18n="yourFinances">YOUR FINANCES</span>
+      <h1 data-i18n="myAccounts">My Accounts</h1>
+      <p data-i18n="accountsDescription">See your balances and manage your financial accounts.</p>
+    </div>
+    <button class="add-transaction-btn" id="addAccountBtn">
+      <i data-lucide="plus"></i>
+      <span data-i18n="addAccount">Add Account</span>
+    </button>
+  </div>
+  <div id="accountsMessage" class="accounts-message" role="status"></div>
+  <section class="accounts-grid" id="accountsGrid"></section>
+</div>
+</main>
+</div>
+<div class="modal-overlay" id="accountModal">
+  <div class="account-modal">
+    <div class="modal-header">
+      <div>
+        <span class="section-subtitle" data-i18n="yourFinances">YOUR FINANCES</span>
+        <h2 id="accountModalTitle" data-i18n="addAccount">Add Account</h2>
+      </div>
+      <button class="close-modal" id="closeAccountModal">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+    <form id="accountForm">
+      <div class="form-group">
+        <label for="accountName" data-i18n="accountName">Account Name</label>
+        <input id="accountName" maxlength="100" minlength="2" required placeholder="e.g. Main Bank">
+      </div>
+      <div class="form-group">
+        <label for="accountType" data-i18n="accountType">Account Type</label>
+        <select id="accountType" required>
+          <option value="0" data-i18n="cash">Cash</option>
+          <option value="1" data-i18n="bank">Bank</option>
+          <option value="2" data-i18n="wallet">Wallet</option>
+        </select>
+      </div>
+      <div class="form-group" id="openingBalanceGroup">
+        <label for="openingBalance" data-i18n="openingBalance">Opening Balance (EGP)</label>
+        <input id="openingBalance" type="number" min="0" step="0.01" value="0" required>
+      </div>
+      <label class="active-toggle">
+        <input id="accountActive" type="checkbox" checked>
+        <span data-i18n="activeAccount">Active account</span>
+      </label>
+      <p id="accountFormMessage" class="modal-message"></p>
+      <div class="modal-actions">
+        <button type="button" class="cancel-btn" id="cancelAccountModal" data-i18n="cancel">Cancel</button>
+        <button type="submit" class="save-btn" id="saveAccountBtn" data-i18n="saveAccount">Save Account</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script src="../js/translations.js"></script>
+<script>Object.assign(translations.English,
+{menu:"MENU",
+dashboard:"Dashboard",
+transactions:"Transactions",
+accounts:"Accounts",
+budgets:"Budgets",
+categories:"Categories",
+reports:"Reports",
+preferences:"PREFERENCES",
+settings:"Settings",
+smartMoneyTip:"Smart Money Tip",
+smartMoneyTipText:"Small savings today can build a better tomorrow.",
+logout:"Log Out",
+personalAccount:"Personal Account",
+yourFinances:"YOUR FINANCES",
+accountsIntro:"Manage your cash, bank and wallet accounts.",
+myAccounts:"My Accounts",
+accountsDescription:"See your balances and manage your financial accounts.",
+addAccount:"Add Account",
+accountName:"Account Name",
+accountType:"Account Type",
+cash:"Cash",
+bank:"Bank",
+wallet:"Wallet",
+openingBalance:"Opening Balance (EGP)",
+activeAccount:"Active account",
+cancel:"Cancel",
+saveAccount:"Save Account",
+updateAccount:"Update Account",
+edit:"Edit",
+deactivate:"Deactivate",
+activate:"Activate",
+delete:"Delete",
+currentBalance:"Current Balance",
+created:"Created",
+emptyAccounts:"No accounts yet. Add your first account.",
+confirmDelete:"Delete this account?",
+deleteBlocked:"This account has transactions and cannot be deleted. You can deactivate it instead."
+});
+Object.assign(translations.Arabic,{
+  menu:"القائمة",
+  dashboard:"لوحة التحكم",
+  transactions:"المعاملات",
+  accounts:"الحسابات",
+  budgets:"الميزانيات",
+  categories:"الفئات",
+  reports:"التقارير",
+  preferences:"التفضيلات",
+  settings:"الإعدادات",
+  smartMoneyTip:"نصيحة مالية ذكية",
+  smartMoneyTipText:"الادخار البسيط اليوم يمكن أن يصنع مستقبلًا أفضل.",
+  logout:"تسجيل الخروج",
+  personalAccount:"الحساب الشخصي",
+  yourFinances:"أموالك",
+  accountsIntro:"أدر حساباتك النقدية والبنكية والمحافظ.",
+  myAccounts:"حساباتي",
+  accountsDescription:"تابع أرصدتك وأدر حساباتك المالية.",
+  addAccount:"إضافة حساب",
+  accountName:"اسم الحساب",
+  accountType:"نوع الحساب",
+  cash:"نقدي",
+  bank:"بنكي",
+  wallet:"محفظة",
+  openingBalance:"الرصيد الافتتاحي (جنيه)",
+  activeAccount:"حساب نشط",
+  cancel:"إلغاء",
+  saveAccount:"حفظ الحساب",
+  updateAccount:"تحديث الحساب",
+  edit:"تعديل",
+  deactivate:"إيقاف",
+  activate:"تفعيل",
+  delete:"حذف",
+  currentBalance:"الرصيد الحالي",
+  created:"تاريخ الإنشاء",
+  emptyAccounts:"لا توجد حسابات بعد. أضف أول حساب.",
+  confirmDelete:"هل تريد حذف هذا الحساب؟",
+  deleteBlocked:"لا يمكن حذف حساب مرتبط بمعاملات. يمكنك إيقافه بدلًا من ذلك."
+  });applyLanguage(localStorage.getItem("language")||"English");
+  </script>
+  <script src="../js/accounts.js"></script>
+</body>
+</html>

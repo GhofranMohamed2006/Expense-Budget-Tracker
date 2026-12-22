@@ -15,7 +15,7 @@
 <body>
   <div class="dashboard-layout">
     <aside class="sidebar" id="sidebar">
-      <a href="../index.html" class="logo">
+      <a href="dashboard.html" class="logo">
         <span class="logo-icon">✦</span>
         <span class="logo-text">Pennywise</span>
       </a>
@@ -28,6 +28,10 @@
         <a href="transactions.html" class="sidebar-link">
           <i data-lucide="arrow-left-right"></i>
           <span data-i18n="transactions">Transactions</span>
+        </a>
+        <a href="accounts.html" class="sidebar-link">
+          <i data-lucide="wallet-cards"></i>
+          <span data-i18n="accounts">Accounts</span>
         </a>
         <a href="budgets.html" class="sidebar-link">
           <i data-lucide="wallet"></i>
@@ -74,9 +78,9 @@
               <span class="notification-dot"></span>
             </button>
             <div class="user-profile">
-              <div class="user-avatar" id="userAvatar">U</div>
+              <div class="user-avatar">GM</div>
               <div class="user-info">
-                <h4 id="userName">User</h4>
+                <h4>Ghofran Mohamed</h4>
                 <p data-i18n="personalAccount">Personal Account</p>
               </div>
             </div>
@@ -231,8 +235,41 @@
                   <span data-i18n="viewAll">View All</span>
                 </a>
               </div>
-              <div id="budgetOverviewList">
-                <p class="empty-state">Loading budgets...</p>
+              <div class="budget-item">
+                <div class="budget-info">
+                  <span data-i18n="foodGroceries">Food & Groceries</span>
+                  <span>EGP 2,400 / 3,000</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill food-progress"></div>
+                </div>
+              </div>
+              <div class="budget-item">
+                <div class="budget-info">
+                  <span data-i18n="transportation">Transportation</span>
+                  <span>EGP 800 / 1,500</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill transport-progress"></div>
+                </div>
+              </div>
+              <div class="budget-item">
+                <div class="budget-info">
+                  <span data-i18n="shopping">Shopping</span>
+                  <span>EGP 1,800 / 2,000</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill shopping-progress"></div>
+                </div>
+              </div>
+              <div class="budget-item">
+                <div class="budget-info">
+                  <span data-i18n="entertainment">Entertainment</span>
+                  <span>EGP 500 / 1,000</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill entertainment-progress"></div>
+                </div>
               </div>
             </article>
           </section>
@@ -243,15 +280,11 @@
     <script>
       lucide.createIcons();
     </script>
-    <script src="../js/api.js"></script>
     <script src="../js/translations.js"></script>
     <script>
       const savedLanguage = localStorage.getItem("language") || "English";
       applyLanguage(savedLanguage);
     </script>
     <script src="../js/dashboard.js"></script>
-    <script>
-      PW.updateUserProfile();
-    </script>
 </body>
 </html>
