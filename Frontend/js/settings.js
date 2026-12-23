@@ -129,6 +129,8 @@ if (menuToggle && sidebar) {
 
 // Initialize
 loadSettings();
-if (window.lucide) {
-  lucide.createIcons();
-}
+document.addEventListener("DOMContentLoaded", () => {
+  if (window.lucide) {
+    lucide.createIcons();
+  }
+});
