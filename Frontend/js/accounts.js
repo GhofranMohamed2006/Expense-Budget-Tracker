@@ -250,3 +250,7 @@ if (user.fullName) el("profileName").textContent = user.fullName;
     message(e.message);
   }
 })();
+
+if (window.lucide) {
+  lucide.createIcons();
+}
