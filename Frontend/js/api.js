@@ -200,4 +200,6 @@ function updateUserProfile() {
   // Every page except landing / login / register needs a logged-in user
   const page = location.pathname.split("/").pop();
   if (!PUBLIC_PAGES.includes(page)) requireAuth();
+    // Update header name and avatar on every protected page
+  updateUserProfile();
 })();
