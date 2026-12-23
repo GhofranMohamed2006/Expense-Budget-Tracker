@@ -86,54 +86,120 @@
   color: var(--color-secondary, #d7b25b);
 }
 
-.account-modal {
-  width: min(520px, calc(100% - 32px));
-  max-height: 90vh;
-  overflow: auto;
-  background: var(--card-bg, #17243a);
-  color: var(--text-color, inherit);
-  border-radius: 18px;
-  padding: 26px;
-}
+/* Account Modal - Same as Budget Modal */
 
-.account-modal .form-group {
-  margin: 16px 0;
-}
-
-.account-modal input,
-.account-modal select {
-  width: 100%;
-  padding: 12px;
-  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.2));
-  border-radius: 9px;
-  background: transparent;
-  color: inherit;
-}
-
-.account-modal select option {
-  color: #17243a;
-}
-
-.active-toggle {
-  display: flex;
-  gap: 10px;
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: none;
   align-items: center;
-  margin: 15px 0;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(5px);
 }
 
-.active-toggle input {
-  width: auto;
+.modal-overlay.show {
+  display: flex;
+}
+
+.account-modal {
+  width: 100%;
+  max-width: 550px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 30px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 17px;
 }
 
 .account-modal .modal-header {
   display: flex;
+  align-items: flex-start;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
+  gap: 15px;
+  margin-bottom: 30px;
 }
 
 .account-modal .modal-header h2 {
-  margin: 8px 0;
+  font-family: var(--font-heading);
+  font-size: 25px;
+  font-weight: 500;
+}
+
+.account-modal .close-modal {
+  width: 35px;
+  height: 35px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-muted);
+  background: rgba(111, 184, 230, 0.1);
+  border-radius: 8px;
+}
+
+.account-modal .close-modal:hover {
+  color: var(--color-primary);
+}
+
+.account-modal .close-modal i {
+  width: 17px;
+}
+
+.account-modal .form-group {
+  margin-bottom: 20px;
+}
+
+.account-modal .form-group label {
+  display: block;
+  font-size: 11px;
+  margin-bottom: 9px;
+}
+
+.account-modal .form-group input,
+.account-modal .form-group select {
+  width: 100%;
+  padding: 12px 13px;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  outline: none;
+  font-size: 11px;
+}
+
+.account-modal .form-group input:focus,
+.account-modal .form-group select:focus {
+  border-color: var(--color-secondary);
+}
+
+.account-modal .form-group input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.account-modal select option {
+  background: var(--color-bg);
+}
+
+.account-modal .active-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  font-size: 11px;
+}
+
+.account-modal .active-toggle input {
+  width: auto;
+}
+
+.account-modal .modal-message {
+  color: #FF8585;
+  font-size: 11px;
+  margin-top: 10px;
 }
 
 .account-modal .modal-actions {
@@ -143,36 +209,110 @@
   margin-top: 20px;
 }
 
-.account-modal .modal-message {
-  color: #e58b83;
+.account-modal .modal-actions button {
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s ease;
 }
 
-.accounts-empty {
-  padding: 36px;
-  text-align: center;
-  opacity: 0.7;
-  grid-column: 1 / -1;
+.account-modal .cancel-btn {
+  color: var(--color-text-muted);
+  background: transparent;
+  border: 1px solid var(--color-border);
 }
 
-@media (max-width: 600px) {
-  .accounts-grid {
-    grid-template-columns: 1fr;
+.account-modal .save-btn {
+  color: var(--color-bg);
+  background: var(--color-primary);
+  border: 1px solid var(--color-primary);
+}
+
+.account-modal .modal-actions button:hover {
+  transform: none;
+  opacity: 0.9;
+}
+
+@media (max-width: 550px) {
+  .account-modal {
+    padding: 22px;
+  }
+
+  .account-modal .modal-actions {
+    flex-direction: column-reverse;
+  }
+
+  .account-modal .modal-actions button {
+    width: 100%;
+    justify-content: center;
   }
 }
 
-/* Account Modal Overlay */
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(4px);
-  z-index: 9999;
+/* Accounts Sidebar Fix */
+
+.dashboard-layout {
+  display: flex;
+  min-height: 100vh;
 }
 
-.modal-overlay.active {
+.sidebar {
+  width: 250px;
+  min-width: 250px;
+  flex-shrink: 0;
+  background: #041326;
+  border-right: 1px solid var(--color-border);
+  padding: 30px 20px;
   display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: 0.3s ease;
+}
+
+.sidebar-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  flex: 1;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px 14px;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  border-radius: 9px;
+  transition: 0.3s ease;
+}
+
+.sidebar-link:hover,
+.sidebar-link.active {
+  color: var(--color-primary);
+  background: rgba(242, 225, 153, 0.1);
+}
+
+@media (max-width: 1200px) {
+  .sidebar {
+    width: 220px;
+    min-width: 220px;
+  }
+}
+
+@media (max-width: 850px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: -260px;
+    bottom: 0;
+    z-index: 1000;
+    width: 250px;
+    min-width: 250px;
+  }
+
+  .sidebar.open {
+    left: 0;
+  }
 }

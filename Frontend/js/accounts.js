@@ -123,11 +123,11 @@ function openAccountModal(account = null) {
   el("accountActive").checked = account?.isActive ?? true;
   el("openingBalanceGroup").hidden = !!account;
   el("openingBalance").required = !account;
-  el("accountModal").classList.add("active");
+  el("accountModal").classList.add("show");
 }
 
 function closeAccountModal() {
-  el("accountModal").classList.remove("active");
+  el("accountModal").classList.remove("show");
   editingAccount = null;
 }
 
